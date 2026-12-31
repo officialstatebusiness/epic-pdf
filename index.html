@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPIC PDF: documents, sheets, slides, designs, PDFs, photos and video in one app</title>
+<meta name="description" content="A free desktop app for writing, spreadsheets, slides, designs, PDFs, photos and video. For Mac and Windows.">
+<meta property="og:title" content="EPIC PDF">
+<meta property="og:description" content="Documents, spreadsheets, slides, designs, PDFs, photos and video, all in one free app.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="name" href="#"><img src="img/icon.png" alt="" width="36" height="36">EPIC PDF</a>
+  <nav aria-label="On this page"><a href="#together">Work together</a><a href="#files">Your files</a><a class="gel sun" href="#get">Get the app</a></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <h1>What would you like to do?</h1>
+  <p class="lead">EPIC PDF asks you this every time it opens. Pick one to see it.</p>
+
+  <div class="shelf" id="shelf">
+    <a href="img/shot-write.jpg" data-alt="A garden plan being written in EPIC PDF" data-say="Write letters, essays and reports. Opens and saves DOCX."><img src="img/ico-doc.png" alt="" width="96" height="96"><span>Document</span></a>
+    <a href="img/shot-sheet.jpg" data-alt="A monthly budget with sums and a chart in EPIC PDF" data-say="Keep budgets and lists, with sums and charts. Opens and saves XLSX and CSV."><img src="img/ico-sheet.png" alt="" width="96" height="96"><span>Spreadsheet</span></a>
+    <a href="img/shot-slides.jpg" data-alt="A lesson slideshow being made in EPIC PDF" data-say="Make a slideshow and present it, with speaker notes and a timer."><img src="img/ico-slides.png" alt="" width="96" height="96"><span>Slides</span></a>
+    <a href="img/shot-design.jpg" data-alt="A birthday invitation being designed in EPIC PDF" data-say="Lay out posters, cards and invitations. 197 starters to begin from."><img src="img/ico-design.png" alt="" width="96" height="96"><span>Design</span></a>
+    <a href="img/shot-pdf.jpg" data-alt="A membership form PDF open for editing in EPIC PDF" data-say="Open a PDF to change its words, fill it in, sign it or move its pages."><img src="img/ico-pdf.png" alt="" width="96" height="96"><span>PDF</span></a>
+    <a href="img/shot-photo.jpg" data-alt="A lake picture with words added in the EPIC PDF photo editor" data-say="Edit pictures with layers, retouching, filters and effects."><img src="img/ico-photo.png" alt="" width="96" height="96"><span>Photo</span></a>
+    <a href="img/shot-video.jpg" data-alt="Three clips and a title in the EPIC PDF video editor" data-say="Cut and join clips, add titles and music, and save a video."><img src="img/ico-video.png" alt="" width="96" height="96"><span>Video</span></a>
+  </div>
+
+  <div class="stage" id="stage">
+    <p class="say" id="say">Everything starts from this front page.</p>
+    <img id="shot" src="img/shot-home.jpg" width="1900" height="1188" alt="The EPIC PDF front page, with a button for each kind of work">
+  </div>
+</section>
+
+<section class="together" id="together">
+  <div class="words">
+    <h2>Write on the same page, in the same room</h2>
+    <p>Share a document or a design and people on your Wi-Fi can join from their browser. They don’t need the app. You see their name where they’re typing.</p>
+    <ul>
+      <li>You let each person in, and choose if they can edit, comment or only look.</li>
+      <li>Up to 12 guests. Undo only takes back your own changes.</li>
+      <li>Your computer has to stay on with the document open.</li>
+    </ul>
+    <p class="note">Sharing isn’t encrypted, so use it on a network you trust. Spreadsheets can’t be shared yet.</p>
+  </div>
+  <img src="img/together.jpg" width="1400" height="813" loading="lazy" alt="A street party plan with Maya’s name shown at the place Maya is typing">
+</section>
+
+<section class="files" id="files">
+  <h2>Where your files go</h2>
+  <dl>
+    <div><dt>Normally</dt><dd>Nowhere. Your work is saved on your computer, there’s no account, and the app works without the internet.</dd></div>
+    <div><dt>When you share</dt><dd>To the people you let in, over your own network. They get the whole document and can keep a copy.</dd></div>
+    <div><dt>When you search the web</dt><dd>What you type in the optional web window goes to the site you visit. Your documents don’t.</dd></div>
+  </dl>
+</section>
+
+<section class="get" id="get">
+  <h2>Get EPIC PDF</h2>
+  <p>It’s free. The menus come in English, Spanish, French, German, Portuguese, Italian, Chinese, Japanese and Korean.</p>
+  <div class="two">
+    <div>
+      <h3>Mac</h3>
+      <p>macOS 13 or newer, Apple silicon or Intel.</p>
+      <p><span class="gel off">Mac download coming soon</span></p>
+      <details><summary>Opening it the first time</summary><p>Your Mac will say it can’t check who made the app, because it isn’t registered with Apple. If you trust it, open System Settings, choose Privacy &amp; Security, then Open Anyway.</p></details>
+    </div>
+    <div>
+      <h3>Windows</h3>
+      <p>Windows 10 or 11, 64-bit. Early version: it hasn’t been tried on a real Windows PC yet.</p>
+      <p><span class="gel off">Windows download coming soon</span></p>
+      <details><summary>Opening it the first time</summary><p>Windows may say it protected your PC, because the file isn’t signed. If you trust it, choose More info, then Run anyway.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><p>EPIC PDF 2.12. The pictures on this page show the real app with made-up sample files.</p></footer>
+
+<script>
+(() => {
+  const shelf = document.getElementById('shelf'), stage = document.getElementById('stage'), shot = document.getElementById('shot'), say = document.getElementById('say');
+  const tabs = [...shelf.querySelectorAll('a')];
+  shelf.setAttribute('role', 'tablist'); shelf.setAttribute('aria-label', 'Kinds of work');
+  stage.setAttribute('role', 'tabpanel');
+  let turn = 0;
+  const pick = async (t) => {
+    const mine = ++turn;
+    tabs.forEach((x) => { x.setAttribute('aria-selected', x === t); x.tabIndex = x === t ? 0 : -1; });
+    stage.setAttribute('aria-labelledby', t.id);
+    say.textContent = t.dataset.say;
+    const im = new Image(); im.src = t.href;
+    try { await im.decode(); } catch (e) { /* the browser shows the description instead */ }
+    if (mine !== turn) return;
+    shot.src = t.href; shot.alt = t.dataset.alt;
+    shot.classList.remove('in'); void shot.offsetWidth; shot.classList.add('in');
+  };
+  tabs.forEach((t, i) => {
+    t.id = 'tab-' + i; t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', 'false'); t.setAttribute('aria-controls', 'stage'); t.tabIndex = i ? -1 : 0;
+    t.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); pick(t); });
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); const n = tabs[(to + tabs.length) % tabs.length]; n.focus(); pick(n); }
+      if (e.key === ' ') { e.preventDefault(); pick(t); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
