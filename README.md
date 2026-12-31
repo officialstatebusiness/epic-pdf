@@ -8,7 +8,7 @@
 **One free desktop app for documents, spreadsheets, slides, designs, PDFs, photos and video.** Your work stays on your
 computer unless you choose to share it. There's no account to make.
 
-[See it on the website](https://officialstatebusiness.github.io/epic-pdf/)
+**[Download for Mac](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF.dmg)** or [see it on the website](https://officialstatebusiness.github.io/epic-pdf/)
 
 ![A garden plan being written in EPIC PDF](docs/write.jpg)
 
@@ -41,8 +41,9 @@ if they can edit, comment or only look.
 
 ## Install
 
-**Mac:** macOS 13 or newer, Apple silicon or Intel. The download is coming soon. The app isn't registered with Apple, so
-the first time, open System Settings, choose Privacy & Security, then Open Anyway.
+**Mac:** macOS 13 or newer, Apple silicon or Intel. [Download EPIC PDF 2.12](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF.dmg), open it, and drag the app to
+Applications. The app isn't registered with Apple, so your Mac will stop it the first time. If you trust it, open System
+Settings, choose Privacy & Security, then Open Anyway.
 
 **Windows:** Windows 10 or 11, 64-bit. The download is coming soon. The file isn't signed, so Windows may warn you: choose
 More info, then Run anyway.
@@ -54,4 +55,20 @@ More info, then Run anyway.
 - The computer that shares has to stay on with the document open.
 - The menus come in English, Spanish, French, German, Portuguese, Italian, Chinese, Japanese and Korean.
 
-<sub>The pictures show the real app with made-up sample files.</sub>
+## Build it yourself
+
+You need a Mac with Apple's command line tools.
+
+```bash
+./build.sh
+```
+
+The app is saved in `build/`. `./build.sh check` also runs its self-test, and `./build.sh release` makes the download file.
+The app's pages are plain JavaScript in `web/`, the Mac part is in `mac/` and the Windows part is in `windows/`.
+
+## License and questions
+
+EPIC PDF is free and open under the [MIT license](LICENSE): use it, change it, share it. Found a problem or have an idea?
+[Open an issue](https://github.com/officialstatebusiness/epic-pdf/issues). Issues are public, so leave out anything private.
+
+<sub>Made by CarbonViber. The pictures show the real app with made-up sample files.</sub>

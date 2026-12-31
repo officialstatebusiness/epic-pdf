@@ -1,0 +1,373 @@
+/* EPIC PDF — the pop-rock look (":root.rock"), plus the styles of the newer parts of the app
+   (first-start agreement, grammar summary, video editor) which are shared by both looks.
+   Lacquer black, vermilion red and gold foil with neon pink and cyan; hanging signboards instead
+   of a side rail; skewed poster labels; seal stamps. Chinese characters are decoration only:
+   every control keeps its real name in the chosen language. All drawn with CSS, no pictures. */
+
+/* ---------- shared: seal stamp ---------- */
+.seal{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;background:#d81e2c;color:#fff3df;border-radius:5px 3px 6px 3px;
+  font:700 14px/1 "Kaiti SC","STKaiti","KaiTi","Songti SC","PingFang SC","Microsoft YaHei",serif;writing-mode:vertical-rl;letter-spacing:1px;
+  box-shadow:inset 0 0 0 2px #d81e2c,inset 0 0 0 3px rgba(255,243,223,.75);transform:rotate(-4deg);user-select:none}
+:root:not(.rock) #top .brand .seal,:root:not(.rock) #rail .sign{display:none}
+#rail .sign{font-style:normal}
+
+/* ---------- shared: grammar button and summary ---------- */
+#grammarBtn{display:inline-flex;align-items:center;gap:6px;flex:none}
+#grammarBtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#2c8a50;color:#fff;font-size:11px}
+#grammarBtn.has b{background:#e5383b}
+.gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.gstats div{border:1px solid var(--line);border-radius:6px;padding:7px 4px;text-align:center;background:var(--bg);display:flex;flex-direction:column;gap:2px}
+.gstats b{font-size:17px;font-variant-numeric:tabular-nums}.gstats small{font-size:10px;color:var(--muted);line-height:1.2}
+.langpick{min-width:150px}
+
+/* ---------- shared: first-start agreement ---------- */
+.terms-back{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:rgba(10,6,12,.82);backdrop-filter:blur(6px)}
+.terms{width:min(760px,94vw);max-height:92vh;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:10px;border-top:5px solid #d81e2c;box-shadow:0 30px 90px rgba(0,0,0,.6);padding:20px 22px}
+.terms-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.terms-head h1{margin:0;font:800 22px/1.2 "Avenir Next","Segoe UI",sans-serif}
+.terms-head .hint{margin:3px 0 0}
+.terms-head>div:nth-child(2){flex:1;min-width:0}
+.terms-head .seal{width:46px;height:46px;font-size:19px}
+.terms-lang{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.terms-body{display:flex;flex-direction:column;min-height:0;flex:1}
+.terms-tabs{align-self:flex-start;margin-bottom:8px}
+.legal-text{overflow-y:auto;min-height:160px;max-height:46vh;border:1px solid var(--line);border-radius:8px;padding:14px 18px;background:var(--bg);font-size:13px;line-height:1.55;user-select:text}
+.legal-text h2{font-size:17px;margin:0 0 8px}.legal-text h3{font-size:14px;margin:18px 0 6px}.legal-text p{margin:0 0 9px}.legal-text ul{margin:0 0 9px;padding-left:20px}.legal-text li{margin:3px 0}
+.terms-chk{margin-top:10px;font-weight:600}.terms-note{margin:8px 0 0}
+.btn.big{padding:9px 18px;font-size:14px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- shared: video editor ---------- */
+.cut{position:fixed;inset:0;z-index:45;display:grid;grid-template-rows:auto minmax(0,1fr) 196px;background:var(--bg);color:var(--text)}
+.cut-top{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--chrome);color:var(--chrome-text);border-bottom:3px solid #d81e2c;flex-wrap:wrap}
+.cut-top h2{margin:0 10px 0 4px;font:800 16px/1 "Avenir Next","Segoe UI",sans-serif;letter-spacing:.5px;white-space:nowrap}
+.cut-top .spacer,.cut-transport .spacer{flex:1}
+.cut-top .btn:not(.accent){background:var(--chrome2);color:var(--chrome-text);border-color:var(--chrome3)}
+.cut-top .seal{width:30px;height:30px;font-size:17px;writing-mode:horizontal-tb}
+.cut-mid{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+.cut-stage{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--workspace);padding:12px 12px 0}
+.cut-canvas{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:4px}
+.cut-transport{display:flex;align-items:center;gap:6px;padding:8px 0}
+.cut-play{min-width:46px;font-size:14px}
+.cut-time{font:600 13px/1 ui-monospace,Menlo,Consolas,monospace;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cut-zoom{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.cut-zoom input{width:110px;accent-color:var(--accent)}
+.cut-props{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:12px 14px 30px}
+.cut-props h3{margin:2px 0 6px;font:800 15px/1.2 "Avenir Next","Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.3px}
+.cut-text{width:100%;resize:vertical;font-size:14px}
+.cut-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.cut-scroll{overflow-x:auto;overflow-y:hidden;background:var(--chrome2);border-top:1px solid var(--chrome3);color:var(--chrome-text)}
+.cut-lanes{position:relative;height:100%;min-width:100%;padding-bottom:6px}
+.cut-ruler{position:relative;height:22px;background:var(--chrome);cursor:pointer;touch-action:none}
+.cut-ruler span{position:absolute;top:0;bottom:0;border-left:1px solid var(--chrome3);padding:4px 0 0 4px;font-size:10px;color:var(--chrome-muted);pointer-events:none;white-space:nowrap}
+.cut-track{position:relative;height:30px;margin-top:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 60px)}
+.cut-track.video{height:58px}
+.cut-tl{position:sticky;left:4px;top:0;float:left;z-index:3;font:700 9px/1 sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--chrome-muted);opacity:.7;padding:2px 4px;pointer-events:none;font-style:normal}
+.cut-empty{position:absolute;left:70px;top:50%;transform:translateY(-50%);color:var(--chrome-muted);font-size:12px;white-space:nowrap}
+.cut-clip{position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;padding:4px 10px;color:#fff;cursor:grab;touch-action:none;user-select:none;
+  background:#3a2a44 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);display:flex;flex-direction:column;justify-content:flex-end;gap:1px;font-size:11px}
+.cut-clip .cut-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.cut-clip small{opacity:.85;font-size:10px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.cut-clip.title{background:#b3206b;justify-content:center}.cut-clip.music{background:#0f8f96;justify-content:center;cursor:grab}
+.cut-clip.on{box-shadow:inset 0 0 0 2px #ffc531,0 0 10px rgba(255,197,49,.5);z-index:2}
+.cut-clip .hl,.cut-clip .hr{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}
+.cut-clip .hl{left:0}.cut-clip .hr{right:0}
+.cut-clip:hover .hl,.cut-clip:hover .hr,.cut-clip.on .hl,.cut-clip.on .hr{background:rgba(255,255,255,.45)}
+.cut-clip.music .hl,.cut-clip.music .hr{display:none}
+.cut-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ff2d55;pointer-events:none;z-index:4}
+.cut-head::before{content:"";position:absolute;left:-5px;top:0;border:6px solid transparent;border-top:8px solid #ff2d55}
+.cut-prog{height:6px;border-radius:3px;background:var(--line);margin:10px 0 4px;overflow:hidden}.cut-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d81e2c,#ffc531)}
+.cut-help{margin-top:8px}
+
+/* ======================================================================================
+   The pop-rock look
+   ====================================================================================== */
+:root.rock{
+  --bg:#f6efe2; --panel:#fffaf0; --line:#e2d3ba; --text:#1b1216; --muted:#75626a;
+  --accent:#ffb400; --accent-ink:#1c0d05; --accent2:#ff2d55; --accent-soft:#ffe6ea;
+  --workspace:#eadcc6; --radius:4px; --shadow:0 10px 30px rgba(20,6,14,.28);
+  --chrome:#0f0a11; --chrome2:#19111c; --chrome3:#36213c; --chrome-text:#f7eee4; --chrome-muted:#b39ca8;
+  --red:#d81e2c; --gold:#ffc531; --neon:#ff3cac; --cyan:#27e0e6;
+  --poster:"Avenir Next Condensed","Arial Narrow","Bahnschrift","Franklin Gothic Medium","Avenir Next","Segoe UI",sans-serif;
+  --brush:"Kaiti SC","STKaiti","KaiTi","Songti SC","PingFang SC","Microsoft YaHei",serif;
+}
+:root.rock.dark{--bg:#120c14;--panel:#1a121d;--line:#3c2842;--text:#f7eee4;--muted:#ad98a4;--accent-soft:#3f1627;--workspace:#0b070d}
+:root.rock ::selection{background:var(--neon);color:#fff}
+:root.rock ::-webkit-scrollbar{width:10px;height:10px}
+:root.rock ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--red) 55%,var(--chrome3));border-radius:5px;border:2px solid transparent;background-clip:content-box}
+:root.rock ::-webkit-scrollbar-track{background:transparent}
+
+/* layout: marquee on top, a row of hanging signboards, then panel | stage | settings */
+:root.rock #app{grid-template-columns:300px minmax(0,1fr) 284px;grid-template-rows:52px auto 66px minmax(0,1fr) auto;grid-template-areas:"top top top" "tabs tabs tabs" "rail rail rail" "panel stage insp" "panel strip insp"}
+:root.rock #app.panel-closed{grid-template-columns:0 minmax(0,1fr) 284px}
+:root.rock #app.write-mode{grid-template-columns:1fr;grid-template-rows:52px auto minmax(0,1fr);grid-template-areas:"top" "tabs" "writer"}
+@media (max-width:1180px){:root.rock #app{grid-template-columns:260px minmax(0,1fr) 250px}:root.rock #app.panel-closed{grid-template-columns:0 minmax(0,1fr) 250px}}
+
+/* marquee */
+:root.rock #top{background:repeating-linear-gradient(135deg,rgba(255,255,255,.028) 0 2px,transparent 2px 9px),linear-gradient(180deg,#1a0d16,#0f0a11);
+  border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--red),var(--gold) 30%,var(--neon) 62%,var(--cyan)) 1;gap:7px;padding:0 12px}
+:root.rock #top .brand svg{display:none}
+:root.rock #top .brand{gap:9px;margin-right:10px}
+:root.rock #top .brand .word{font:italic 900 21px/1 var(--poster);letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--red),0 0 14px rgba(255,60,172,.55);transform:skewX(-6deg)}
+:root.rock #top .brand .word b{color:var(--gold);margin-left:5px;font-weight:900}
+:root.rock #menus button{font:700 13px/1 var(--poster);letter-spacing:.8px;text-transform:uppercase;border-radius:2px;padding:7px 9px}
+:root.rock #menus button:hover,:root.rock #top .ibtn:hover,:root.rock #zoomPct:hover{background:var(--red);color:#fff}
+:root.rock #title{border-radius:2px;border-color:var(--chrome3);background:rgba(255,255,255,.05)}
+:root.rock #title:focus{background:#fff8ea;color:#1b1216}
+:root.rock #top .btn{border-radius:2px;border-color:var(--chrome3);background:rgba(255,255,255,.06)}
+:root.rock #top .btn:hover{border-color:var(--gold);box-shadow:0 0 10px rgba(255,197,49,.35)}
+:root.rock #top .btn.accent,:root.rock .btn.accent{background:linear-gradient(115deg,var(--gold) 0 58%,var(--accent2) 58% 100%);color:#1c0d05;border:0;font-weight:800;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding-left:16px;padding-right:16px}
+:root.rock .btn.accent:hover{background:linear-gradient(115deg,#ffd45e 0 58%,#ff4d70 58% 100%)}
+:root.rock .btn.accent.wide{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+:root.rock #top .seg{border-radius:2px;background:rgba(255,255,255,.05);border-color:var(--chrome3)}
+:root.rock #top .seg button{font:700 12px/1 var(--poster);letter-spacing:.8px;text-transform:uppercase;border-radius:1px;padding:6px 11px}
+:root.rock #top .seg button.on{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(216,30,44,.7)}
+
+/* hanging signboards */
+:root.rock #rail{flex-direction:row;align-items:flex-start;gap:7px;padding:0 14px;overflow-x:auto;overflow-y:hidden;
+  background:linear-gradient(180deg,#000 0 3px,#2a1a2e 3px 5px,transparent 5px),linear-gradient(180deg,#160d18,#1d1220);border-bottom:1px solid var(--chrome3)}
+:root.rock #rail::-webkit-scrollbar{display:none}
+:root.rock #rail button{width:60px;height:53px;margin-top:9px;padding:3px 0 4px;gap:1px;border-radius:2px;background:#0c070d;border:1px solid #5a1c26;color:var(--chrome-muted);
+  font:700 9px/1 var(--poster);letter-spacing:.7px;text-transform:uppercase;justify-content:center;transform-origin:50% -9px;transition:transform .25s,box-shadow .2s,background .2s}
+:root.rock #rail button::before{content:"";position:absolute;left:11px;right:11px;top:-10px;height:9px;width:auto;bottom:auto;border-radius:0;background:none;border-left:2px solid #6d5a4a;border-right:2px solid #6d5a4a}
+:root.rock #rail button svg{display:none}
+:root.rock #rail .sign{display:block;font:700 23px/1.05 var(--brush);color:#ff5a66;text-shadow:0 0 8px rgba(255,45,85,.75)}
+:root.rock #rail button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}
+:root.rock #rail button:hover{background:#190b12;color:#fff;transform:rotate(-2.5deg);border-color:var(--red)}
+:root.rock #rail button.on{background:var(--red);border-color:var(--gold);color:#fff;font-weight:800;box-shadow:0 0 0 1px var(--gold),0 0 16px rgba(255,60,172,.75),0 6px 14px rgba(0,0,0,.5)}
+:root.rock #rail button.on .sign{color:var(--gold);text-shadow:0 0 10px rgba(255,197,49,.9)}
+:root.rock #rail button.on::before{left:11px;top:-10px;bottom:auto;width:auto;background:none}
+@media (prefers-reduced-motion:reduce){:root.rock #rail button{transition:none}:root.rock #rail button:hover{transform:none}}
+
+/* panels */
+:root.rock #panel{border-right:3px solid var(--red);padding-top:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--red) 7%,var(--panel)),var(--panel) 150px)}
+:root.rock #panel::before{content:attr(data-sign);position:sticky;top:0;display:block;height:0;text-align:right;font:700 118px/0.9 var(--brush);color:var(--red);opacity:.11;pointer-events:none}
+:root.rock #panel h3,:root.rock .cut-props h3{display:inline-block;position:relative;margin:0 0 14px;padding:5px 16px 5px 11px;background:var(--red);color:#fff;font:italic 900 16px/1.1 var(--poster);letter-spacing:1.2px;transform:skewX(-9deg);box-shadow:4px 4px 0 var(--gold)}
+:root.rock #panel h4,:root.rock .sec h4{color:color-mix(in srgb,var(--red) 70%,var(--text));font:800 11px/1.2 var(--poster);letter-spacing:1.6px}
+:root.rock #panel h4::before,:root.rock .sec h4::before{content:"◆";color:var(--gold);font-size:8px}
+:root.rock #panel h4::after,:root.rock .sec h4::after{border-top:0;height:5px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 9px) top/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 9px) bottom/100% 1px no-repeat}
+:root.rock #inspector{border-left:3px solid var(--gold);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 6%,var(--panel)),var(--panel) 150px)}
+:root.rock .sec{border-top-color:var(--line)}
+:root.rock .btn{border-radius:2px}
+:root.rock .btn:hover{border-color:var(--red)}
+:root.rock input,:root.rock select,:root.rock textarea{border-radius:2px}
+:root.rock input:focus,:root.rock select:focus,:root.rock textarea:focus{outline-color:color-mix(in srgb,var(--neon) 60%,transparent);border-color:var(--neon)}
+:root.rock .seg{border-radius:2px}:root.rock .seg button{border-radius:1px}
+:root.rock .seg button.on{background:var(--chrome);color:var(--gold);box-shadow:inset 0 -2px 0 var(--red)}
+:root.rock .toolcard,:root.rock .upcard,:root.rock .fmt,:root.rock .issue,:root.rock .gstats div{border-radius:2px}
+:root.rock .toolcard.on,:root.rock .fmt.on{border-color:var(--red);background:var(--accent-soft);color:var(--text);box-shadow:3px 3px 0 var(--gold)}
+:root.rock .upcard:hover{border-color:var(--red);box-shadow:3px 3px 0 var(--gold)}
+:root.rock.dark .hint.ok{color:#56d98a}:root.rock.dark .hint.warn{color:#ffb061}
+:root.rock.dark .issue-msg{color:var(--text)}
+:root.rock.dark #busy{background:rgba(12,7,13,.72);color:var(--gold)}
+:root.rock .linky{color:var(--accent2)}
+
+/* stage, tools, page strip */
+:root.rock #stage{background:var(--workspace)}
+:root.rock #toolbar,:root.rock #quick{border-radius:3px;background:#0c070d;border:1px solid #5a1c26;box-shadow:0 0 0 1px #000,4px 4px 0 rgba(216,30,44,.55),var(--shadow)}
+:root.rock #toolbar .tool,:root.rock #quick button{border-radius:2px}
+:root.rock #toolbar .tool:hover,:root.rock #quick button:hover{background:var(--red);color:#fff}
+:root.rock #toolbar .tool.on{background:var(--gold);color:#1c0d05;box-shadow:0 0 12px rgba(255,197,49,.7)}
+:root.rock #strip{background:var(--chrome2);border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--cyan),var(--neon) 40%,var(--gold) 72%,var(--red)) 1;color:var(--chrome-text)}
+:root.rock #strip .btn,:root.rock #strip button.sbtn{background:rgba(255,255,255,.06);color:var(--chrome-text);border-color:var(--chrome3);border-radius:2px}
+:root.rock .strip-info{color:var(--chrome-muted)}
+:root.rock .sthumb{border-radius:2px;border:2px solid transparent}
+:root.rock .sthumb span{color:var(--chrome-muted);font:700 11px/1 var(--poster)}
+:root.rock .sthumb:hover{background:rgba(255,255,255,.07)}
+:root.rock .sthumb.on{border-color:var(--gold);background:rgba(255,197,49,.1);box-shadow:0 0 12px rgba(255,197,49,.4)}
+:root.rock .sthumb.on span{color:var(--gold)}
+:root.rock .sthumb.picked{background:rgba(255,45,85,.16);border-color:var(--accent2)}
+:root.rock .sthumb.picked span{color:#ff8fa6}
+:root.rock .sthumb.add{border-color:var(--chrome3);color:var(--chrome-muted)}
+
+/* menus, dialogs, messages */
+:root.rock .pop{border-radius:3px}
+:root.rock .pop.menu{background:#0f0a11;border:1px solid #5a1c26;border-left:4px solid var(--red);box-shadow:5px 5px 0 rgba(0,0,0,.45),var(--shadow)}
+:root.rock .menu button{border-radius:1px}
+:root.rock .menu button:hover{background:var(--gold);color:#1c0d05}
+:root.rock .modal{border-radius:3px;border-top:5px solid var(--red);box-shadow:8px 8px 0 rgba(216,30,44,.5),0 30px 80px rgba(0,0,0,.5)}
+:root.rock .modal h2{font:italic 900 22px/1.15 var(--poster);letter-spacing:.8px;text-transform:uppercase}
+:root.rock .modal h2::after{content:"";display:block;width:64px;height:4px;margin-top:8px;background:linear-gradient(90deg,var(--red) 0 50%,var(--gold) 50% 100%)}
+:root.rock .modal-back{background:rgba(10,5,10,.66)}
+:root.rock .toast{border-radius:2px;border-left:5px solid var(--gold);background:#0f0a11;box-shadow:4px 4px 0 rgba(216,30,44,.6),var(--shadow)}
+:root.rock .terms{border-radius:3px;box-shadow:10px 10px 0 rgba(216,30,44,.45),0 30px 90px rgba(0,0,0,.6)}
+:root.rock .terms-head h1{font:italic 900 26px/1.1 var(--poster);letter-spacing:.8px;text-transform:uppercase}
+:root.rock .cut-top{background:repeating-linear-gradient(135deg,rgba(255,255,255,.028) 0 2px,transparent 2px 9px),#0f0a11;border-image:linear-gradient(90deg,var(--red),var(--gold) 30%,var(--neon) 62%,var(--cyan)) 1}
+:root.rock .cut-top h2{font:italic 900 20px/1 var(--poster);text-transform:uppercase;letter-spacing:1px;text-shadow:2px 2px 0 var(--red)}
+
+/* write mode keeps the paper calm, the bars join the look */
+:root.rock .w-ribbon{border-bottom:3px solid var(--red)}
+:root.rock .w-side{border-left:3px solid var(--gold)}
+
+/* ---------- switched-on buttons ----------
+   A button that stays on until it is pressed again (Highlight, Underline, Strike out, bold, a drawing tool…)
+   glows red for as long as it is on, in both looks. The resting Select and Move tools keep their usual colour. */
+.toolcard.on,.tbtn.on,.wbtn.on,#toolbar .tool.on:not([data-k="select"]):not([data-k="hand"]),.present .bar button.on{
+  background:#d81e2c !important;color:#fff !important;border-color:#ff6b78 !important;font-weight:700;
+  box-shadow:0 0 0 1px #ff6b78,0 0 14px 3px rgba(255,40,64,.8) !important;text-shadow:0 0 6px rgba(255,255,255,.45)}
+.toolcard.on svg,#toolbar .tool.on:not([data-k="select"]):not([data-k="hand"]) svg{stroke:#fff}
+.toolcard.on span,.toolcard.on small{color:#fff !important}
+
+/* ---------- start screen (start.js), both looks ---------- */
+
+.start{width:min(980px,100%);display:flex;flex-direction:column;gap:14px}
+.start h2{margin:8px 0 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+/* pop-rock look: a lacquer gate. Red couplet banners down both sides, a window-lattice ground, gold double rules, seal-red characters behind each card. */
+
+:root.rock .start{border-top:3px double #e8b85c;border-bottom:3px double #e8b85c;padding:22px 4px}
+:root.rock .start h2{color:#e8b85c}
+:root.rock .start h2::before{content:"◆ ";color:#d81e2c}
+
+/* ======================================================================================
+   2.5.1: more Chinese influence across the whole frame (pop-rock look only).
+   Carries the start screen's lacquer gate into the editor: window lattice (回 pattern), gold double rules,
+   key-fret bands and fret corners, red plaques with gold inner frames, gold-leaf signboard characters.
+   The patterns are tiny SVG pictures written into this file (data: pictures are already allowed by the page's
+   rules), drawn once by the engine and never animated. tools/rock_patterns.py re-makes the two variable blocks below.
+   ====================================================================================== */
+:root.rock{
+  --fret-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M0 .7H16M0 11.3H16M13 11.3V3H3V9H10V5.5H6.5' fill='none' stroke='%23e8b85c' stroke-opacity='1' stroke-width='1.3'/%3E%3C/svg%3E");
+  --fret-red:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M0 .7H16M0 11.3H16M13 11.3V3H3V9H10V5.5H6.5' fill='none' stroke='%23d81e2c' stroke-opacity='1' stroke-width='1.3'/%3E%3C/svg%3E");
+  --lat-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .5H28M.5 0V28M9.5 9.5H18.5V18.5H9.5Z' fill='none' stroke='%23e8b85c' stroke-opacity='0.075'/%3E%3C/svg%3E");
+  --lat-dim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .5H28M.5 0V28M9.5 9.5H18.5V18.5H9.5Z' fill='none' stroke='%23e8b85c' stroke-opacity='0.05'/%3E%3C/svg%3E");
+  --lat-panel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .5H28M.5 0V28M9.5 9.5H18.5V18.5H9.5Z' fill='none' stroke='%23d81e2c' stroke-opacity='0.05'/%3E%3C/svg%3E");
+  --c-tl-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath  d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23e8b85c' stroke-opacity='1' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-tl-red:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath  d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23d81e2c' stroke-opacity='0.8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-tr-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(-1 0 0 1 26 0)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23e8b85c' stroke-opacity='1' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-tr-red:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(-1 0 0 1 26 0)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23d81e2c' stroke-opacity='0.8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-bl-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(1 0 0 -1 0 26)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23e8b85c' stroke-opacity='1' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-bl-red:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(1 0 0 -1 0 26)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23d81e2c' stroke-opacity='0.8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-br-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(-1 0 0 -1 26 26)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23e8b85c' stroke-opacity='1' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --c-br-red:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath transform='matrix(-1 0 0 -1 26 26)' d='M1.5 26V1.5H26M6 21V6H21M10.5 16.5V10.5H16.5V14' fill='none' stroke='%23d81e2c' stroke-opacity='0.8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V92C60 80 110 58 170 66S260 96 330 74 430 30 500 44 600 92 680 84 790 40 860 52 960 96 1040 88 1140 58 1200 64V140Z' fill='%237a5a3c' fill-opacity='0.16'/%3E%3Cpath d='M0 140V118C80 108 140 96 220 104S360 128 450 112 590 86 690 100 820 128 920 116 1080 92 1200 106V140Z' fill='%234a3424' fill-opacity='0.2'/%3E%3C/svg%3E");
+}
+:root.rock.dark{--lat-panel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .5H28M.5 0V28M9.5 9.5H18.5V18.5H9.5Z' fill='none' stroke='%23e8b85c' stroke-opacity='0.045'/%3E%3C/svg%3E");--ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V92C60 80 110 58 170 66S260 96 330 74 430 30 500 44 600 92 680 84 790 40 860 52 960 96 1040 88 1140 58 1200 64V140Z' fill='%23d81e2c' fill-opacity='0.13'/%3E%3Cpath d='M0 140V118C80 108 140 96 220 104S360 128 450 112 590 86 690 100 820 128 920 116 1080 92 1200 106V140Z' fill='%233a0a14' fill-opacity='0.55'/%3E%3C/svg%3E")}
+/* top bar: lacquer with a window lattice, a key-fret band and a gold double rule along the foot */
+:root.rock #top{background:var(--fret-gold) left 0 bottom 1px/12px 9px repeat-x,var(--lat-gold),radial-gradient(520px 90px at 6% 0,rgba(216,30,44,.38),transparent 72%),linear-gradient(180deg,#250a11,#120a0e);border-bottom:3px double #e8b85c;border-image:none}
+:root.rock #top .brand .word{text-shadow:2px 2px 0 var(--red),0 0 14px rgba(255,197,49,.3)}
+:root.rock #top .seg,:root.rock #top .btn,:root.rock #title{border-color:rgba(232,184,92,.3)}
+
+/* signboards: lacquered plaques with a gold inner frame, gold-leaf characters, hung from a red beam */
+:root.rock #rail{background:linear-gradient(180deg,#7a0f18 0 3px,#e8b85c 3px 4px,transparent 4px),var(--lat-gold),linear-gradient(180deg,#1b0a10,#120a0e);border-bottom:1px solid rgba(232,184,92,.35)}
+:root.rock #rail button{background:linear-gradient(180deg,#2c0d14,#13080c);border-color:#7a2a1e;color:#d6c2a4;box-shadow:inset 0 0 0 2px #13080c,inset 0 0 0 3px rgba(232,184,92,.42)}
+:root.rock #rail button::before{border-left-color:#b08a4a;border-right-color:#b08a4a}
+:root.rock #rail .sign{color:#f2c661;text-shadow:0 1px 0 #000,0 0 9px rgba(216,30,44,.9)}
+:root.rock #rail button:hover{background:linear-gradient(180deg,#5c0e17,#2a0a10);color:#fff}
+:root.rock #rail button.on{background:linear-gradient(180deg,#e0303c,#b31422);color:#fff;box-shadow:inset 0 0 0 2px #b31422,inset 0 0 0 3px #f6d98a,0 0 0 1px var(--gold),0 0 14px rgba(216,30,44,.75),0 6px 14px rgba(0,0,0,.5)}
+:root.rock #rail button.on .sign{color:#ffe08a;text-shadow:0 1px 0 #6e0d16,0 0 10px rgba(255,197,49,.8)}
+
+/* side panels: rice-paper lattice, fret corners at the foot, red plaque headings with a gold inner frame */
+:root.rock #panel{background:var(--c-bl-red) left 8px bottom 8px/26px 26px no-repeat,var(--c-br-red) right 8px bottom 8px/26px 26px no-repeat,var(--lat-panel),linear-gradient(180deg,color-mix(in srgb,var(--red) 8%,var(--panel)),var(--panel) 160px);box-shadow:inset -1px 0 0 rgba(232,184,92,.7)}
+:root.rock #inspector{background:var(--c-bl-red) left 8px bottom 8px/26px 26px no-repeat,var(--c-br-red) right 8px bottom 8px/26px 26px no-repeat,var(--lat-panel),linear-gradient(180deg,color-mix(in srgb,var(--gold) 7%,var(--panel)),var(--panel) 160px);box-shadow:inset 1px 0 0 rgba(216,30,44,.75)}
+:root.rock #panel h3,:root.rock .cut-props h3{transform:none;font-style:normal;padding:6px 18px 6px 14px;background:linear-gradient(180deg,#e0303c,#b31422);color:#fff3df;box-shadow:inset 0 0 0 2px #b31422,inset 0 0 0 3px #f0c75e,3px 3px 0 rgba(232,184,92,.6)}
+:root.rock #panel h4::after,:root.rock .sec h4::after{background:linear-gradient(rgba(200,144,46,.55),rgba(200,144,46,.55)) top/100% 1px no-repeat,linear-gradient(rgba(200,144,46,.55),rgba(200,144,46,.55)) bottom/100% 1px no-repeat}
+:root.rock #panel h4::before,:root.rock .sec h4::before{color:var(--red)}
+:root.rock .insp-head h3::before{content:"";display:inline-block;width:11px;height:11px;margin:0 8px 1px 1px;vertical-align:-1px;background:#d81e2c;border-radius:2px 1px 2px 1px;box-shadow:inset 0 0 0 1.5px #d81e2c,inset 0 0 0 2.5px #fff3df;transform:rotate(-5deg)}
+
+/* buttons: the main button is gold foil and vermilion */
+:root.rock #top .btn.accent,:root.rock .btn.accent{background:linear-gradient(115deg,var(--gold) 0 58%,#ff6a3d 58% 100%)}
+:root.rock .btn.accent:hover{background:linear-gradient(115deg,#ffd45e 0 58%,#ff8058 58% 100%)}
+:root.rock .btn:hover{box-shadow:inset 0 0 0 1px rgba(232,184,92,.4)}
+:root.rock .btn.accent:hover{box-shadow:none}
+
+/* floating tool bars: lacquer boxes with gold fret corners */
+:root.rock #toolbar,:root.rock #quick{border-color:#7a2a1e;box-shadow:inset 0 0 0 1px rgba(232,184,92,.32),0 0 0 1px #000,4px 4px 0 rgba(216,30,44,.55),var(--shadow)}
+:root.rock #toolbar{background:var(--c-tl-gold) left 2px top 2px/11px 11px no-repeat,var(--c-tr-gold) right 2px top 2px/11px 11px no-repeat,var(--c-bl-gold) left 2px bottom 2px/11px 11px no-repeat,var(--c-br-gold) right 2px bottom 2px/11px 11px no-repeat,var(--lat-gold),linear-gradient(180deg,#1c0a10,#0c070d)}
+:root.rock #quick{background:var(--c-tl-gold) left 2px top 2px/9px 9px no-repeat,var(--c-tr-gold) right 2px top 2px/9px 9px no-repeat,var(--c-bl-gold) left 2px bottom 2px/9px 9px no-repeat,var(--c-br-gold) right 2px bottom 2px/9px 9px no-repeat,var(--lat-gold),linear-gradient(180deg,#1c0a10,#0c070d)}
+
+/* page strip */
+:root.rock #strip{border-image:none;border-top:3px double #e8b85c;background:var(--lat-gold),linear-gradient(180deg,#1d0b12,var(--chrome2))}
+:root.rock #strip .btn,:root.rock #strip button.sbtn{border-color:rgba(232,184,92,.28)}
+
+/* menus */
+:root.rock .pop.menu{border-color:#6a2420;border-top:2px solid #e8b85c;background:var(--c-tr-gold) right 3px top 3px/11px 11px no-repeat,var(--c-br-gold) right 3px bottom 3px/11px 11px no-repeat,var(--lat-gold),linear-gradient(180deg,#1d0a10,#0f0a11)}
+:root.rock .menu hr{border-top-color:rgba(232,184,92,.28)}
+
+/* dialogs: a framed scroll with red fret corners and a key-fret rule under the title */
+:root.rock .modal{background:var(--c-tl-red) left 4px top 9px/18px 18px no-repeat,var(--c-tr-red) right 4px top 9px/18px 18px no-repeat,var(--c-bl-red) left 4px bottom 4px/18px 18px no-repeat,var(--c-br-red) right 4px bottom 4px/18px 18px no-repeat,var(--lat-panel),var(--panel);
+  box-shadow:inset 0 0 0 1px rgba(200,144,46,.5),8px 8px 0 rgba(216,30,44,.5),0 30px 80px rgba(0,0,0,.5)}
+:root.rock .modal h2{font-style:normal}
+:root.rock .modal h2::after{width:128px;height:12px;background:var(--fret-red) left center/16px 12px repeat-x}
+:root.rock .modal-back{background:var(--lat-dim),rgba(10,5,10,.66)}
+:root.rock .toast{background:var(--lat-gold),linear-gradient(180deg,#1d0a10,#0f0a11);box-shadow:inset 0 0 0 1px rgba(232,184,92,.3),4px 4px 0 rgba(216,30,44,.6),var(--shadow)}
+
+/* Write: lattice ribbon with a red and gold rule, lacquer tabs, ink-wash hills behind the sheet */
+:root.rock .w-ribbon{background:var(--lat-panel),linear-gradient(180deg,color-mix(in srgb,var(--red) 7%,var(--panel)),var(--panel));box-shadow:0 1px 0 #e8b85c}
+:root.rock .w-tabs{border-radius:2px;background:var(--lat-gold),#140a0f;box-shadow:inset 0 0 0 1px rgba(232,184,92,.42)}
+:root.rock .w-tabs button{border-radius:1px}
+:root.rock .w-tabs button.on{background:linear-gradient(180deg,#e0303c,#b31422);color:#fff3df;box-shadow:inset 0 0 0 1px #f0c75e}
+:root.rock .wgroup{border-radius:2px;border-color:color-mix(in srgb,#c8902e 30%,var(--line))}
+:root.rock .wbtn{border-radius:2px}
+:root.rock .w-side{background:var(--c-bl-red) left 8px bottom 8px/26px 26px no-repeat,var(--c-br-red) right 8px bottom 8px/26px 26px no-repeat,var(--lat-panel),var(--panel);box-shadow:inset 1px 0 0 rgba(216,30,44,.75)}
+:root.rock:not(.view-night):not(.view-sepia) #writer:not(.focus) .w-wrap{background:var(--ridge) center bottom/100% 150px no-repeat,radial-gradient(700px 260px at 50% 0,color-mix(in srgb,var(--red) 10%,transparent),transparent 70%),var(--lat-dim)}
+:root.rock .w-status{background:linear-gradient(#e8b85c,#e8b85c) 0 0/100% 1px no-repeat,linear-gradient(rgba(232,184,92,.5),rgba(232,184,92,.5)) 0 3px/100% 1px no-repeat,var(--lat-gold),#120a0e;color:#c9b597}
+
+/* start screen: gold fret corners on the cards */
+
+:root.rock .start{background:var(--fret-gold) left top 6px/16px 12px repeat-x,var(--fret-gold) left bottom 6px/16px 12px repeat-x}
+
+/* 2.6: the slideshow's break screen in lacquer and gold */
+:root.rock .present .brk{background:radial-gradient(ellipse at 50% 40%,#5a0d18,#1c0508 70%);color:#f2c661}
+:root.rock .present .brk-t{text-shadow:0 0 30px rgba(255,90,60,.35)}
+
+/* ======================================================================================
+   2.6.1: "even more Chinese" (pop-rock look only; written by hand, not by tools/rock_patterns.py).
+   Start screen: a gate. Jade-tiled roof with upturned eaves, a red beam, an indigo name plaque, a lantern on each
+   eave, cloud scrolls, a pale moon and ink-wash hills; each card carries a hanging name tag.
+   Video editor: the same lacquer, lattice and key-fret frame as the main editor.
+   Page strip: each page carries a small seal with its number in Chinese numerals (decoration; the real number stays).
+   Nothing here moves or animates.
+   ====================================================================================== */
+
+:root.rock{
+  --roof:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E %3Cdefs%3E %3ClinearGradient id='j' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235fcfa8'/%3E%3Cstop offset='.3' stop-color='%235fcfa8'/%3E%3Cstop offset='.3' stop-color='%2333a283'/%3E%3Cstop offset='.55' stop-color='%2333a283'/%3E%3Cstop offset='.55' stop-color='%231d7660'/%3E%3Cstop offset='.8' stop-color='%231d7660'/%3E%3Cstop offset='.8' stop-color='%230f4a3b'/%3E%3Cstop offset='1' stop-color='%230f4a3b'/%3E%3C/linearGradient%3E %3ClinearGradient id='t' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2302160f' stop-opacity='.6'/%3E%3Cstop offset='.22' stop-color='%2302160f' stop-opacity='.6'/%3E%3Cstop offset='.22' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.18'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='.85' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='.85' stop-color='%2302160f' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%2302160f' stop-opacity='.35'/%3E%3C/linearGradient%3E %3Cpattern id='p' width='18' height='100' patternUnits='userSpaceOnUse'%3E%3Crect width='18' height='100' fill='url(%23t)'/%3E%3C/pattern%3E %3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='.12'/%3E%3Cstop offset='.52' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E %3ClinearGradient id='au' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a0'/%3E%3Cstop offset='.3' stop-color='%23ffe9a0'/%3E%3Cstop offset='.3' stop-color='%23e0a93e'/%3E%3Cstop offset='.65' stop-color='%23e0a93e'/%3E%3Cstop offset='.65' stop-color='%239a6414'/%3E%3Cstop offset='1' stop-color='%239a6414'/%3E%3C/linearGradient%3E %3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231a0508'/%3E%3Cstop offset='1' stop-color='%235a0d16'/%3E%3C/linearGradient%3E %3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239be8cc'/%3E%3Cstop offset='.45' stop-color='%239be8cc'/%3E%3Cstop offset='.45' stop-color='%232b8f72'/%3E%3Cstop offset='1' stop-color='%232b8f72'/%3E%3C/linearGradient%3E %3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a0'/%3E%3Cstop offset='.45' stop-color='%23ffe9a0'/%3E%3Cstop offset='.45' stop-color='%23b07a1c'/%3E%3Cstop offset='1' stop-color='%23b07a1c'/%3E%3C/linearGradient%3E %3CclipPath id='r'%3E%3Cpath d='M175 18H825C858 42 918 58 1000 52Q976 76 918 76H82Q24 76 0 52C82 58 142 42 175 18Z'/%3E%3C/clipPath%3E %3Cfilter id='d' x='-5%' y='-20%' width='110%' height='160%'%3E%3CfeDropShadow dx='0' dy='5' stdDeviation='4' flood-color='%23000' flood-opacity='.65'/%3E%3C/filter%3E %3C/defs%3E %3Cpath d='M70 76H930Q912 90 884 90H116Q88 90 70 76Z' fill='url(%23s)' filter='url(%23d)'/%3E %3Cg fill='url(%23b)'%3E%3Cpolygon points='128.7,80.8 131.3,80.8 133.2,82.7 133.2,85.3 131.3,87.2 128.7,87.2 126.8,85.3 126.8,82.7'/%3E%3Cpolygon points='188.7,80.8 191.3,80.8 193.2,82.7 193.2,85.3 191.3,87.2 188.7,87.2 186.8,85.3 186.8,82.7'/%3E%3Cpolygon points='248.7,80.8 251.3,80.8 253.2,82.7 253.2,85.3 251.3,87.2 248.7,87.2 246.8,85.3 246.8,82.7'/%3E%3Cpolygon points='308.7,80.8 311.3,80.8 313.2,82.7 313.2,85.3 311.3,87.2 308.7,87.2 306.8,85.3 306.8,82.7'/%3E%3Cpolygon points='368.7,80.8 371.3,80.8 373.2,82.7 373.2,85.3 371.3,87.2 368.7,87.2 366.8,85.3 366.8,82.7'/%3E%3Cpolygon points='428.7,80.8 431.3,80.8 433.2,82.7 433.2,85.3 431.3,87.2 428.7,87.2 426.8,85.3 426.8,82.7'/%3E%3Cpolygon points='488.7,80.8 491.3,80.8 493.2,82.7 493.2,85.3 491.3,87.2 488.7,87.2 486.8,85.3 486.8,82.7'/%3E%3Cpolygon points='548.7,80.8 551.3,80.8 553.2,82.7 553.2,85.3 551.3,87.2 548.7,87.2 546.8,85.3 546.8,82.7'/%3E%3Cpolygon points='608.7,80.8 611.3,80.8 613.2,82.7 613.2,85.3 611.3,87.2 608.7,87.2 606.8,85.3 606.8,82.7'/%3E%3Cpolygon points='668.7,80.8 671.3,80.8 673.2,82.7 673.2,85.3 671.3,87.2 668.7,87.2 666.8,85.3 666.8,82.7'/%3E%3Cpolygon points='728.7,80.8 731.3,80.8 733.2,82.7 733.2,85.3 731.3,87.2 728.7,87.2 726.8,85.3 726.8,82.7'/%3E%3Cpolygon points='788.7,80.8 791.3,80.8 793.2,82.7 793.2,85.3 791.3,87.2 788.7,87.2 786.8,85.3 786.8,82.7'/%3E%3Cpolygon points='848.7,80.8 851.3,80.8 853.2,82.7 853.2,85.3 851.3,87.2 848.7,87.2 846.8,85.3 846.8,82.7'/%3E%3C/g%3E %3Cg filter='url(%23d)'%3E%3Cpath d='M175 18H825C858 42 918 58 1000 52Q976 76 918 76H82Q24 76 0 52C82 58 142 42 175 18Z' fill='url(%23j)' stroke='%2304261d' stroke-width='2.5'/%3E%3C/g%3E %3Cg clip-path='url(%23r)'%3E %3Crect width='1000' height='100' fill='url(%23p)'/%3E %3Cpath d='M0 40H1000M0 58H1000' stroke='%23062a21' stroke-opacity='.35' stroke-width='1.5'/%3E %3Cg fill='url(%23c)' stroke='%2304261d' stroke-width='1'%3E%3Cpolygon points='6.5,68.0 11.5,68.0 15.0,71.5 15.0,76.5 11.5,80.0 6.5,80.0 3.0,76.5 3.0,71.5'/%3E%3Cpolygon points='24.5,69.0 29.5,69.0 33.0,72.5 33.0,77.5 29.5,81.0 24.5,81.0 21.0,77.5 21.0,72.5'/%3E%3Cpolygon points='42.5,69.0 47.5,69.0 51.0,72.5 51.0,77.5 47.5,81.0 42.5,81.0 39.0,77.5 39.0,72.5'/%3E%3Cpolygon points='60.5,70.0 65.5,70.0 69.0,73.5 69.0,78.5 65.5,82.0 60.5,82.0 57.0,78.5 57.0,73.5'/%3E%3Cpolygon points='78.5,70.0 83.5,70.0 87.0,73.5 87.0,78.5 83.5,82.0 78.5,82.0 75.0,78.5 75.0,73.5'/%3E%3Cpolygon points='96.5,70.0 101.5,70.0 105.0,73.5 105.0,78.5 101.5,82.0 96.5,82.0 93.0,78.5 93.0,73.5'/%3E%3Cpolygon points='114.5,70.0 119.5,70.0 123.0,73.5 123.0,78.5 119.5,82.0 114.5,82.0 111.0,78.5 111.0,73.5'/%3E%3Cpolygon points='132.5,70.0 137.5,70.0 141.0,73.5 141.0,78.5 137.5,82.0 132.5,82.0 129.0,78.5 129.0,73.5'/%3E%3Cpolygon points='150.5,70.0 155.5,70.0 159.0,73.5 159.0,78.5 155.5,82.0 150.5,82.0 147.0,78.5 147.0,73.5'/%3E%3Cpolygon points='168.5,70.0 173.5,70.0 177.0,73.5 177.0,78.5 173.5,82.0 168.5,82.0 165.0,78.5 165.0,73.5'/%3E%3Cpolygon points='186.5,70.0 191.5,70.0 195.0,73.5 195.0,78.5 191.5,82.0 186.5,82.0 183.0,78.5 183.0,73.5'/%3E%3Cpolygon points='204.5,70.0 209.5,70.0 213.0,73.5 213.0,78.5 209.5,82.0 204.5,82.0 201.0,78.5 201.0,73.5'/%3E%3Cpolygon points='222.5,70.0 227.5,70.0 231.0,73.5 231.0,78.5 227.5,82.0 222.5,82.0 219.0,78.5 219.0,73.5'/%3E%3Cpolygon points='240.5,70.0 245.5,70.0 249.0,73.5 249.0,78.5 245.5,82.0 240.5,82.0 237.0,78.5 237.0,73.5'/%3E%3Cpolygon points='258.5,70.0 263.5,70.0 267.0,73.5 267.0,78.5 263.5,82.0 258.5,82.0 255.0,78.5 255.0,73.5'/%3E%3Cpolygon points='276.5,70.0 281.5,70.0 285.0,73.5 285.0,78.5 281.5,82.0 276.5,82.0 273.0,78.5 273.0,73.5'/%3E%3Cpolygon points='294.5,70.0 299.5,70.0 303.0,73.5 303.0,78.5 299.5,82.0 294.5,82.0 291.0,78.5 291.0,73.5'/%3E%3Cpolygon points='312.5,70.0 317.5,70.0 321.0,73.5 321.0,78.5 317.5,82.0 312.5,82.0 309.0,78.5 309.0,73.5'/%3E%3Cpolygon points='330.5,70.0 335.5,70.0 339.0,73.5 339.0,78.5 335.5,82.0 330.5,82.0 327.0,78.5 327.0,73.5'/%3E%3Cpolygon points='348.5,70.0 353.5,70.0 357.0,73.5 357.0,78.5 353.5,82.0 348.5,82.0 345.0,78.5 345.0,73.5'/%3E%3Cpolygon points='366.5,70.0 371.5,70.0 375.0,73.5 375.0,78.5 371.5,82.0 366.5,82.0 363.0,78.5 363.0,73.5'/%3E%3Cpolygon points='384.5,70.0 389.5,70.0 393.0,73.5 393.0,78.5 389.5,82.0 384.5,82.0 381.0,78.5 381.0,73.5'/%3E%3Cpolygon points='402.5,70.0 407.5,70.0 411.0,73.5 411.0,78.5 407.5,82.0 402.5,82.0 399.0,78.5 399.0,73.5'/%3E%3Cpolygon points='420.5,70.0 425.5,70.0 429.0,73.5 429.0,78.5 425.5,82.0 420.5,82.0 417.0,78.5 417.0,73.5'/%3E%3Cpolygon points='438.5,70.0 443.5,70.0 447.0,73.5 447.0,78.5 443.5,82.0 438.5,82.0 435.0,78.5 435.0,73.5'/%3E%3Cpolygon points='456.5,70.0 461.5,70.0 465.0,73.5 465.0,78.5 461.5,82.0 456.5,82.0 453.0,78.5 453.0,73.5'/%3E%3Cpolygon points='474.5,70.0 479.5,70.0 483.0,73.5 483.0,78.5 479.5,82.0 474.5,82.0 471.0,78.5 471.0,73.5'/%3E%3Cpolygon points='492.5,70.0 497.5,70.0 501.0,73.5 501.0,78.5 497.5,82.0 492.5,82.0 489.0,78.5 489.0,73.5'/%3E%3Cpolygon points='510.5,70.0 515.5,70.0 519.0,73.5 519.0,78.5 515.5,82.0 510.5,82.0 507.0,78.5 507.0,73.5'/%3E%3Cpolygon points='528.5,70.0 533.5,70.0 537.0,73.5 537.0,78.5 533.5,82.0 528.5,82.0 525.0,78.5 525.0,73.5'/%3E%3Cpolygon points='546.5,70.0 551.5,70.0 555.0,73.5 555.0,78.5 551.5,82.0 546.5,82.0 543.0,78.5 543.0,73.5'/%3E%3Cpolygon points='564.5,70.0 569.5,70.0 573.0,73.5 573.0,78.5 569.5,82.0 564.5,82.0 561.0,78.5 561.0,73.5'/%3E%3Cpolygon points='582.5,70.0 587.5,70.0 591.0,73.5 591.0,78.5 587.5,82.0 582.5,82.0 579.0,78.5 579.0,73.5'/%3E%3Cpolygon points='600.5,70.0 605.5,70.0 609.0,73.5 609.0,78.5 605.5,82.0 600.5,82.0 597.0,78.5 597.0,73.5'/%3E%3Cpolygon points='618.5,70.0 623.5,70.0 627.0,73.5 627.0,78.5 623.5,82.0 618.5,82.0 615.0,78.5 615.0,73.5'/%3E%3Cpolygon points='636.5,70.0 641.5,70.0 645.0,73.5 645.0,78.5 641.5,82.0 636.5,82.0 633.0,78.5 633.0,73.5'/%3E%3Cpolygon points='654.5,70.0 659.5,70.0 663.0,73.5 663.0,78.5 659.5,82.0 654.5,82.0 651.0,78.5 651.0,73.5'/%3E%3Cpolygon points='672.5,70.0 677.5,70.0 681.0,73.5 681.0,78.5 677.5,82.0 672.5,82.0 669.0,78.5 669.0,73.5'/%3E%3Cpolygon points='690.5,70.0 695.5,70.0 699.0,73.5 699.0,78.5 695.5,82.0 690.5,82.0 687.0,78.5 687.0,73.5'/%3E%3Cpolygon points='708.5,70.0 713.5,70.0 717.0,73.5 717.0,78.5 713.5,82.0 708.5,82.0 705.0,78.5 705.0,73.5'/%3E%3Cpolygon points='726.5,70.0 731.5,70.0 735.0,73.5 735.0,78.5 731.5,82.0 726.5,82.0 723.0,78.5 723.0,73.5'/%3E%3Cpolygon points='744.5,70.0 749.5,70.0 753.0,73.5 753.0,78.5 749.5,82.0 744.5,82.0 741.0,78.5 741.0,73.5'/%3E%3Cpolygon points='762.5,70.0 767.5,70.0 771.0,73.5 771.0,78.5 767.5,82.0 762.5,82.0 759.0,78.5 759.0,73.5'/%3E%3Cpolygon points='780.5,70.0 785.5,70.0 789.0,73.5 789.0,78.5 785.5,82.0 780.5,82.0 777.0,78.5 777.0,73.5'/%3E%3Cpolygon points='798.5,70.0 803.5,70.0 807.0,73.5 807.0,78.5 803.5,82.0 798.5,82.0 795.0,78.5 795.0,73.5'/%3E%3Cpolygon points='816.5,70.0 821.5,70.0 825.0,73.5 825.0,78.5 821.5,82.0 816.5,82.0 813.0,78.5 813.0,73.5'/%3E%3Cpolygon points='834.5,70.0 839.5,70.0 843.0,73.5 843.0,78.5 839.5,82.0 834.5,82.0 831.0,78.5 831.0,73.5'/%3E%3Cpolygon points='852.5,70.0 857.5,70.0 861.0,73.5 861.0,78.5 857.5,82.0 852.5,82.0 849.0,78.5 849.0,73.5'/%3E%3Cpolygon points='870.5,70.0 875.5,70.0 879.0,73.5 879.0,78.5 875.5,82.0 870.5,82.0 867.0,78.5 867.0,73.5'/%3E%3Cpolygon points='888.5,70.0 893.5,70.0 897.0,73.5 897.0,78.5 893.5,82.0 888.5,82.0 885.0,78.5 885.0,73.5'/%3E%3Cpolygon points='906.5,70.0 911.5,70.0 915.0,73.5 915.0,78.5 911.5,82.0 906.5,82.0 903.0,78.5 903.0,73.5'/%3E%3Cpolygon points='924.5,70.0 929.5,70.0 933.0,73.5 933.0,78.5 929.5,82.0 924.5,82.0 921.0,78.5 921.0,73.5'/%3E%3Cpolygon points='942.5,69.0 947.5,69.0 951.0,72.5 951.0,77.5 947.5,81.0 942.5,81.0 939.0,77.5 939.0,72.5'/%3E%3Cpolygon points='960.5,69.0 965.5,69.0 969.0,72.5 969.0,77.5 965.5,81.0 960.5,81.0 957.0,77.5 957.0,72.5'/%3E%3Cpolygon points='978.5,68.0 983.5,68.0 987.0,71.5 987.0,76.5 983.5,80.0 978.5,80.0 975.0,76.5 975.0,71.5'/%3E%3C/g%3E %3C/g%3E %3Cg filter='url(%23d)'%3E %3Crect x='160' y='8' width='680' height='13' rx='2' fill='url(%23au)' stroke='%233a2404' stroke-width='1.5'/%3E %3Cpath d='M162 14C146 14 136 8 134 -1C144 6 152 6 162 6Z' fill='url(%23au)'/%3E %3Cpath d='M838 14C854 14 864 8 866 -1C856 6 848 6 838 6Z' fill='url(%23au)'/%3E %3Cpolygon points='497.1,-1.0 502.9,-1.0 507.0,3.1 507.0,8.9 502.9,13.0 497.1,13.0 493.0,8.9 493.0,3.1' fill='url(%23b)'/%3E %3Cpolygon points='2.0,45.0 6.0,45.0 9.0,48.0 9.0,52.0 6.0,55.0 2.0,55.0 -1.0,52.0 -1.0,48.0' fill='url(%23b)'/%3E%3Cpolygon points='994.0,45.0 998.0,45.0 1001.0,48.0 1001.0,52.0 998.0,55.0 994.0,55.0 991.0,52.0 991.0,48.0' fill='url(%23b)'/%3E %3C/g%3E %3C/svg%3E");
+  --cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 110'%3E %3Cg fill='none' stroke='%23e8b85c' stroke-opacity='.2' stroke-width='3' stroke-linecap='round'%3E %3Cpath d='M14 92H226'/%3E %3Cpath d='M40 92C10 92 8 56 36 54C34 26 76 14 92 40C104 8 160 10 162 48C190 34 222 58 200 92'/%3E %3Cpath d='M62 78a13 13 0 1 1 13-13a7 7 0 1 1-7 7'/%3E %3Cpath d='M118 70a17 17 0 1 1 17-17a9 9 0 1 1-9 9'/%3E %3Cpath d='M168 80a11 11 0 1 1 11-11a6 6 0 1 1-6 6'/%3E %3C/g%3E%3C/svg%3E")
+}
+:root.rock .start{border-top:0;padding-top:0;background:var(--fret-gold) left bottom 6px/16px 12px repeat-x}
+:root.rock .start h2{display:flex;align-items:center;gap:10px}
+:root.rock .start h2::after{content:"";flex:1;height:5px;border-top:1px solid rgba(232,184,92,.45);border-bottom:1px solid rgba(232,184,92,.2)}
+
+/* video editor: lacquer top bar with lattice and a key-fret band, panel and timeline in the same frame */
+:root.rock .cut-top{padding-bottom:15px;background:var(--fret-gold) left 0 bottom 1px/12px 9px repeat-x,var(--lat-gold),radial-gradient(520px 90px at 6% 0,rgba(216,30,44,.38),transparent 72%),linear-gradient(180deg,#250a11,#120a0e);border-bottom:3px double #e8b85c;border-image:none}
+:root.rock .cut-top .btn:not(.accent){border-color:rgba(232,184,92,.3)}
+:root.rock .cut-stage{background:var(--lat-dim),var(--workspace)}
+:root.rock .cut-canvas{border-radius:1px;box-shadow:0 0 0 1px #7a2a1e,0 0 0 3px #120a0e,0 0 0 4px rgba(232,184,92,.5)}
+:root.rock .cut-props{background:var(--c-bl-red) left 8px bottom 8px/26px 26px no-repeat,var(--c-br-red) right 8px bottom 8px/26px 26px no-repeat,var(--lat-panel),linear-gradient(180deg,color-mix(in srgb,var(--gold) 7%,var(--panel)),var(--panel) 160px);border-left:0;box-shadow:inset 1px 0 0 rgba(216,30,44,.75)}
+:root.rock .cut-scroll{border-top:3px double #e8b85c;background:var(--lat-gold),linear-gradient(180deg,#1d0b12,var(--chrome2))}
+:root.rock .cut-ruler{background:linear-gradient(180deg,#2c0d14,#170a0f);box-shadow:inset 0 -1px 0 rgba(232,184,92,.35)}
+:root.rock .cut-ruler span{border-left-color:rgba(232,184,92,.3);color:#c9b597}
+:root.rock .cut-track{background:repeating-linear-gradient(90deg,rgba(232,184,92,.07) 0 1px,transparent 1px 60px),rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(232,184,92,.12),inset 0 -1px 0 rgba(232,184,92,.12)}
+:root.rock .cut-tl{color:#f2c661;opacity:.9}
+:root.rock .cut-clip{border-radius:2px}
+:root.rock .cut-clip.title{background:linear-gradient(180deg,#c8232f,#8f111d)}
+:root.rock .cut-clip.music{background:linear-gradient(180deg,#23806c,#15564a)}
+
+/* page strip: a little seal with the page's number */
+:root.rock #strip{counter-reset:epicpage}
+:root.rock .sthumb:not(.add){counter-increment:epicpage}
+:root.rock .sthumb:not(.add)::before{content:counter(epicpage);position:absolute;left:1px;top:1px;z-index:1;min-width:17px;padding:2px 2px 1px;background:#d81e2c;color:#fff3df;font:700 13px/1 "Kaiti SC","STKaiti","KaiTi","Songti SC","PingFang SC","Microsoft YaHei",serif;text-align:center;border-radius:2px 1px 2px 1px;box-shadow:inset 0 0 0 1px rgba(255,243,223,.5);pointer-events:none}
+
+/* ---------- 2.7: photo editor in the pop-rock look (hand-written; tools/rock_patterns.py does not make this) ---------- */
+:root.rock .pe-optbar{background:linear-gradient(180deg,#1c0c11,#130a0d);border-bottom:1px solid rgba(232,184,92,.35)}
+:root.rock .pe-tools{background:var(--lat-gold),linear-gradient(180deg,#1f0b11,#120a0e);box-shadow:inset -1px 0 0 rgba(232,184,92,.45)}
+:root.rock .pe-tools button{color:#f3dfb4}
+:root.rock .pe-tools button.on{background:linear-gradient(180deg,#e0303c,#b31422);color:#fff3df;box-shadow:inset 0 0 0 1px #f0c75e,0 0 10px rgba(216,30,44,.6)}
+:root.rock .pe-stage{background:var(--lat-dim),var(--workspace)}
+:root.rock .pe-optbar::after{content:none;margin-left:auto;flex:none;font:700 15px/1 "Kaiti SC","STKaiti","KaiTi","Songti SC",serif;letter-spacing:7px;color:#f2c661;opacity:.6;padding:5px 4px 5px 11px;border:1px solid rgba(232,184,92,.5);box-shadow:inset 0 0 0 2px #120a0e,inset 0 0 0 3px rgba(216,30,44,.55);pointer-events:none}
+:root.rock .pe-menu:hover{background:rgba(232,184,92,.16);color:#f2c661}
+:root.rock .pe-layer.on{border-color:#e8b85c;background:linear-gradient(90deg,rgba(216,30,44,.32),rgba(216,30,44,.06))}
+:root.rock .pe-hist{border-color:rgba(232,184,92,.35)}
+:root.rock .pe-tw.tg{border-color:#e8b85c}
+:root.rock .pe-curve{border-color:rgba(232,184,92,.45)}
+
+/* Owner, 11 Dec 2026: no lanterns and no decorative Chinese characters in the interface. Tool buttons show their icons. */
+:root.rock #rail button svg{display:block}
+:root.rock #rail .sign{display:none}
+:root.rock #panel::before{content:none}
+:root.rock .pe-optbar::after{content:none;display:none}
+.seal{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:900;writing-mode:horizontal-tb}
+
+/* Project tabs (2.9) in the pop-rock look: dark lacquer strip, the open tab in red with a gold edge. */
+:root.rock #tabs{background:#140708;border-bottom:1px solid rgba(232,184,92,.4)}
+:root.rock .tab{color:#e3d2a4}
+:root.rock .tab:hover{background:rgba(232,184,92,.12)}
+:root.rock .tab.on{background:linear-gradient(180deg,#b81422,#7d0e19);color:#fff3cf;box-shadow:inset 0 0 0 1px rgba(232,184,92,.8)}
+:root.rock .tab-new{color:#e8b85c}

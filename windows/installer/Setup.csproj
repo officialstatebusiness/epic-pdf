@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- EPIC PDF Setup: a small installer that runs on the .NET Framework built into Windows 10/11. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>EPIC-PDF-Setup</AssemblyName>
+    <RootNamespace>EpicSetup</RootNamespace>
+    <Product>EPIC PDF Setup</Product>
+    <AssemblyTitle>EPIC PDF Setup</AssemblyTitle>
+    <Version>2.11.0</Version>
+    <ApplicationIcon Condition="Exists('../app.ico')">../app.ico</ApplicationIcon>
+    <ApplicationManifest>setup.manifest</ApplicationManifest>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="../../build/EpicPDF-Windows.zip" LogicalName="payload.zip" />
+    <EmbeddedResource Include="../../build/legal/agreement.txt" LogicalName="agreement.txt" />
+    <EmbeddedResource Include="../../build/legal/version.txt" LogicalName="termsversion.txt" />
+  </ItemGroup>
+</Project>

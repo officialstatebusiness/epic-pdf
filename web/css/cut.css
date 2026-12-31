@@ -1,0 +1,14 @@
+/* The video editor's own additions (loaded by js/cut.js and index.html). */
+.cut-canvas{cursor:move;touch-action:none}
+.cut-fold{border-top:1px solid var(--line);padding:2px 0}
+.cut-fold>summary{cursor:default;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px;padding:8px 0;user-select:none}
+.cut-fold[open]{padding-bottom:10px}
+.cut-more{position:relative}
+.cut-more>summary{list-style:none;display:inline-block}
+.cut-more>summary::-webkit-details-marker{display:none}
+.cut-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:8;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
+.cut-top .cut-menu .btn:not(.accent){background:var(--panel);color:var(--text);border-color:var(--line)}
+.cut-wave{position:absolute;left:0;bottom:0;width:100%;height:14px;opacity:.7;pointer-events:none}
+.cut-clip.music{cursor:grab}
+/* the new default look has a dark stage: keep the time and zoom readable on it */
+:root.station .cut-time,:root.station .cut-zoom{color:#e8f0ff}

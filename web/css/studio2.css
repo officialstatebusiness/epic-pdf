@@ -1,0 +1,38 @@
+/* 2.11: photo editor extras (web/js/studio.js): names on the tools, and the first screen. */
+
+/* The tool strip: two columns, so every tool fits without scrolling. */
+.pe .pe-mid{grid-template-columns:77px minmax(0,1fr) 304px}
+.pe .pe-tools{display:grid;grid-template-columns:repeat(2,34px);grid-auto-rows:28px;align-content:start;justify-items:stretch;gap:1px;padding:4px}
+.pe .pe-tools button{width:auto;height:auto;min-width:0;padding:0}
+.pe-tname{display:none}
+/* Names under the icons when the window is tall enough for them (14 rows of 38 px, plus the two bars above;
+   in a narrow window the top bar takes two lines, so it needs a little more). */
+@media (min-height:690px),(min-height:660px) and (min-width:1240px){
+  .pe .pe-mid{grid-template-columns:133px minmax(0,1fr) 304px}
+  .pe .pe-tools{grid-template-columns:repeat(2,62px);grid-auto-rows:38px}
+  .pe .pe-tools button{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center}
+  .pe-tname{display:block;max-width:100%;padding:0 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600;line-height:12px;letter-spacing:0;pointer-events:none}
+}
+
+/* The first screen. Only the card takes clicks; the canvas around it still works. */
+.pe-first{position:absolute;inset:0;z-index:2;display:flex;padding:16px;overflow:auto;pointer-events:none;background:color-mix(in srgb,var(--workspace) 70%,transparent)}
+.pe-first-card{pointer-events:auto;margin:auto;width:min(360px,100%);display:flex;flex-direction:column;gap:10px;padding:24px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.pe-first-art{align-self:center;color:var(--accent)}
+.pe-first-art svg{width:52px;height:52px;stroke-width:1}
+.pe-first-card h2{margin:0 0 6px;font-size:20px;line-height:1.25;text-align:center}
+.pe-first-b{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.pe-first-b:hover{border-color:var(--accent);background:var(--accent-soft)}
+.pe-first-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pe-first-b.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pe-first-b.main:hover{filter:brightness(1.07)}
+.pe-first-drop{margin:2px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+
+:root.rock .pe-first-card,:root.rock .pe-first-b{border-radius:3px}
+
+:root.station .pe-first{background:rgba(4,10,26,.5)}
+:root.station .pe-first-card{background:var(--st-glass);border-color:var(--st-rim);border-radius:24px;box-shadow:var(--st-shine),var(--shadow)}
+:root.station .pe-first-card h2{color:var(--st-cobalt)}
+:root.station.dark .pe-first-card h2{color:#bfe0ff}
+:root.station .pe-first-b{padding:8px 20px;border-radius:999px;border-color:var(--st-rim);background:var(--st-gel);box-shadow:var(--st-shine),0 1px 3px rgba(8,36,80,.16)}
+:root.station .pe-first-b:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station .pe-first-b.main,:root.station .pe-first-b.main:hover{background:var(--st-gel-blue);border-color:#1873b8;color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 5px rgba(8,36,80,.3)}

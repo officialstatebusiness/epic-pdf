@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the same content rule as the app's own page, so anything it would refuse is refused here too -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' data: blob:; media-src 'self' data: blob:">
+<title>Spreadsheet section: test page</title>
+<link rel="stylesheet" href="../../web/css/app.css">
+<link rel="stylesheet" href="../../web/css/rock.css">
+<link rel="stylesheet" href="../../web/css/cut.css">
+<link rel="stylesheet" href="../../web/css/desk.css">
+<link rel="stylesheet" href="../../web/css/station.css">
+<link rel="stylesheet" href="../../web/css/studio2.css">
+<link rel="stylesheet" href="../../web/css/sheet.css">
+</head>
+<body>
+<p style="padding:20px">Spreadsheet test page. Add <code>?look=station</code>, <code>&amp;dark=1</code>, <code>&amp;starter=budget</code> or <code>&amp;fresh=1</code> to the address.</p>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<div id="busy"></div>
+<script src="../../web/js/util.js"></script>
+<script src="../../web/js/host.js"></script>
+<script src="devui.js"></script>
+<script src="../../web/js/save.js"></script>
+<script src="../../web/js/import.js"></script>
+<script src="../../web/js/sheetcalc.js"></script>
+<script src="../../web/js/sheetfn.js"></script>
+<script src="../../web/js/sheetbook.js"></script>
+<script src="../../web/js/sheetops.js"></script>
+<script src="../../web/js/sheetio.js"></script>
+<script src="../../web/js/sheetstart.js"></script>
+<script src="../../web/js/sheet.js"></script>
+<script src="../../web/js/sheetchart.js"></script>
+<script src="../../web/js/sheetdlg.js"></script>
+<script src="../../web/js/sheetui.js"></script>
+<script src="dev.js"></script>
+</body>
+</html>

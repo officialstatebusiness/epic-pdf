@@ -1,0 +1,300 @@
+/* EPIC PDF: the "Glass sky" look (class "station"), the look the app arrives in.
+   Bright, glossy screens in the manner of the early 2000s: sky and water, glass panels, gel buttons, bubbles and
+   ribbons of light, rendered 3D tool pictures with flat 2D rings and dots over them. No moon or stars (owner,
+   24 Dec 2026). No lanterns and no decorative characters (a design rule since 2.8.3).
+   The backdrop and tool pictures are rendered by tools/art3d.py into web/img.
+
+   TOKENS (other parts of the app, and Yutu, may read these): */
+:root.station{
+  /* the shared palette */
+  --st-cobalt:#1F4E8C; --st-blue:#6E9BD1; --st-white:#F4F1EA; --st-ink:#0E1420; --st-silver:#C9CED6;
+  --st-jade:#5FA37E; --st-jade-deep:#2F6B4F; --st-copper:#B87333;
+  /* added for this look */
+  --st-aqua:#2aa3ec; --st-sky:#bfe6fb; --st-tangerine:#ff9a3d; --st-red:#e0452f; --st-rim:#9fbbd2;
+  /* gel = the split gloss of the era: bright upper half, a step, a slightly deeper lower half */
+  --st-gel:linear-gradient(180deg,#ffffff 0%,#f2f8fc 46%,#dfecf5 54%,#eaf4fa 100%);
+  --st-gel-hover:linear-gradient(180deg,#ffffff 0%,#e6f4fd 46%,#cfe7f7 54%,#e0f1fb 100%);
+  --st-gel-blue:linear-gradient(180deg,#a5dcff 0%,#55b1ef 46%,#2190de 54%,#4aa9e8 100%);
+  --st-gel-jade:linear-gradient(180deg,#a9ecd0 0%,#58c49b 46%,#2fa57b 54%,#4dbb92 100%);
+  --st-gel-sun:linear-gradient(180deg,#ffd9a8 0%,#ffb05c 46%,#ff9230 54%,#ffa64d 100%);
+  --st-gel-red:linear-gradient(180deg,#ffb1a1 0%,#f0624c 46%,#dc3d27 54%,#ec5a43 100%);
+  --st-glass:linear-gradient(180deg,#fcfeff 0%,#eef6fb 100%);
+  --st-bar:linear-gradient(180deg,#ffffff 0%,#eef6fb 44%,#d6e7f3 52%,#e3eff7 100%);
+  --st-rail:linear-gradient(90deg,#3fb4ee 0%,#1f8fd8 55%,#1372bc 100%);
+  --st-shine:inset 0 1px 0 rgba(255,255,255,.95);
+  /* behind a tool: replaced by the rendered sky below */
+  --st-space:#2a9be6;
+
+  /* the app's own variables */
+  --bg:#e4eff7; --panel:#f7fbfe; --line:#c2d5e4; --text:#0e1a2c; --muted:#506684;
+  --accent:#1f8fe0; --accent-ink:#ffffff; --accent2:#2fae86; --accent-soft:#d8eefc;
+  --workspace:#55c2f4; --radius:12px; --shadow:0 14px 34px rgba(8,36,80,.24);
+  --chrome:#eaf3fa; --chrome2:#f8fcff; --chrome3:#cfe3f2; --chrome-text:#10233d; --chrome-muted:#54708f;
+  font-family:"Avenir Next","Segoe UI","Noto Sans","Helvetica Neue",system-ui,sans-serif;
+  accent-color:#1f8fe0;
+}
+:root.station.dark{
+  --bg:#081120; --panel:#101b2e; --line:#243955; --text:#e8f2fb; --muted:#8fa7c4;
+  --accent:#4db8ff; --accent-ink:#03121f; --accent2:#4fd3a2; --accent-soft:#12304f;
+  --workspace:#0a3766; --shadow:0 16px 38px rgba(0,0,0,.55);
+  --chrome:#13233b; --chrome2:#192d49; --chrome3:#2b4567; --chrome-text:#e6f1fb; --chrome-muted:#8faac9;
+  --st-rim:#34527a;
+  --st-gel:linear-gradient(180deg,#36537a 0%,#243c5f 46%,#182c4b 54%,#203758 100%);
+  --st-gel-hover:linear-gradient(180deg,#42669a 0%,#2b4a78 46%,#1c3760 54%,#274470 100%);
+  --st-glass:linear-gradient(180deg,#14233a 0%,#0e1a2d 100%);
+  --st-bar:linear-gradient(180deg,#2a4266 0%,#1c3050 44%,#12233d 52%,#182b48 100%);
+  --st-rail:linear-gradient(90deg,#16335c 0%,#10274a 55%,#0b1d3a 100%);
+  --st-shine:inset 0 1px 0 rgba(160,210,255,.28);
+  --st-space:#0a3766;
+}
+
+/* ---------- page, text, small things ---------- */
+:root.station body{background:var(--bg)}
+:root.station ::selection{background:#bfe3fb;color:#0e1a2c}
+:root.station.dark ::selection{background:#2a6fb8;color:#fff}
+:root.station input,:root.station select,:root.station textarea{border-radius:8px;border-color:var(--st-rim);background:var(--chrome2);box-shadow:inset 0 1px 2px rgba(20,60,110,.10)}
+:root.station input:focus,:root.station select:focus,:root.station textarea:focus{outline:0;border-color:var(--st-aqua);box-shadow:0 0 0 3px rgba(42,163,236,.28),inset 0 1px 2px rgba(20,60,110,.10)}
+:root.station ::-webkit-scrollbar{width:11px;height:11px}
+:root.station ::-webkit-scrollbar-track{background:transparent}
+:root.station ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#b9d3e6,#9dbfd8);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+:root.station ::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#8fc0e6,#5aa6dd);background-clip:padding-box}
+:root.station.dark ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#34527a,#2a4467);background-clip:padding-box}
+:root.station ::-webkit-scrollbar-corner{background:transparent}
+
+/* ---------- top bar: a glossy porcelain console with a jade-to-sky line under it ---------- */
+:root.station #top{background:var(--st-bar);color:var(--chrome-text);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--st-jade),var(--st-aqua) 45%,var(--st-cobalt)) 1;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 2px 8px rgba(8,36,80,.16)}
+:root.station #top .brand{cursor:pointer;border-radius:999px;padding:3px 10px 3px 6px;margin-left:-4px}
+:root.station #top .brand:hover{background:var(--st-gel-hover);box-shadow:var(--st-shine),0 0 0 1px var(--st-rim)}
+:root.station #top .brand .word{font:700 16px/1 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.6px;color:var(--st-cobalt)}
+:root.station #top .brand .word b{font-weight:700;color:var(--st-jade-deep);margin-left:3px}
+:root.station.dark #top .brand .word{color:#cfe7ff}
+:root.station.dark #top .brand .word b{color:#7fe0b8}
+:root.station #menus button,:root.station #top .ibtn,:root.station #zoomPct{color:var(--chrome-text);border-radius:999px;padding:5px 11px}
+:root.station #menus button:hover,:root.station #top .ibtn:hover,:root.station #zoomPct:hover{background:var(--st-gel-blue);color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.35)}
+:root.station #title{background:var(--chrome2);border:1px solid var(--st-rim);color:var(--chrome-text);border-radius:999px;padding:5px 14px;font-weight:600}
+:root.station #title:hover{border-color:var(--st-aqua)}
+:root.station #title:focus{background:#fff;color:#0e1a2c}
+:root.station #saveState{color:var(--chrome-muted)}
+:root.station #saveState.warn{color:#c2560e}
+:root.station #top .seg{background:linear-gradient(180deg,#c9dcea,#dbe9f3);border:1px solid var(--st-rim);border-radius:999px;padding:2px;box-shadow:inset 0 1px 3px rgba(8,36,80,.22)}
+:root.station.dark #top .seg{background:linear-gradient(180deg,#0b1830,#12233d)}
+:root.station #top .seg button{color:var(--chrome-muted);border-radius:999px;font-weight:600}
+:root.station #top .seg button:hover{color:var(--chrome-text)}
+:root.station #top .seg button.on{background:var(--st-gel-blue);color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(8,36,80,.35)}
+:root.station #top .btn{background:var(--st-gel);color:var(--chrome-text);border:1px solid var(--st-rim);border-radius:999px;box-shadow:var(--st-shine),0 1px 2px rgba(8,36,80,.14)}
+:root.station #top .btn:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station #top .btn.accent{background:var(--st-gel-sun);color:#3b1d00;border:1px solid #d9781e;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(120,60,0,.3)}
+:root.station #top .btn.accent:hover{filter:brightness(1.05)}
+
+/* ---------- project tabs ---------- */
+:root.station #tabs{background:linear-gradient(180deg,#d3e4f0,#e2eef6);border-bottom:1px solid var(--st-rim)}
+:root.station.dark #tabs{background:linear-gradient(180deg,#0b1628,#0f1d33)}
+:root.station .tab{border-radius:12px 12px 0 0;color:var(--chrome-muted)}
+:root.station .tab:hover{background:rgba(255,255,255,.55);color:var(--chrome-text)}
+:root.station.dark .tab:hover{background:rgba(120,170,230,.14)}
+:root.station .tab.on{background:var(--st-gel);color:var(--chrome-text);box-shadow:var(--st-shine),0 0 0 1px var(--st-rim),0 -2px 0 var(--st-aqua) inset}
+:root.station .tab-k.design{background:var(--st-gel-blue);color:#fff}
+:root.station .tab-k.write{background:var(--st-gel-jade);color:#fff}
+:root.station .tab-new{border-radius:999px}
+:root.station .tab-new:hover{background:var(--st-gel-blue);color:#fff}
+
+/* ---------- left rail: cobalt glass with round pods ---------- */
+:root.station #rail{background:var(--st-rail);box-shadow:inset -1px 0 0 rgba(255,255,255,.18),inset 1px 0 0 rgba(255,255,255,.22);padding-top:8px;gap:3px}
+:root.station #rail button{color:#d7e9fa;border-radius:14px;width:60px;font-size:10px;letter-spacing:0}
+:root.station #rail button:hover{background:rgba(255,255,255,.16);color:#fff}
+:root.station #rail button.on{background:linear-gradient(180deg,#ffffff 0%,#e3f2fc 48%,#c9e4f7 54%,#dff0fb 100%);color:var(--st-cobalt);font-weight:700;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,20,60,.4)}
+:root.station #rail button.on::before{display:none}
+:root.station.dark #rail button.on{background:var(--st-gel-blue);color:#fff}
+
+/* ---------- side panels: porcelain glass ---------- */
+:root.station #panel,:root.station #inspector{background:var(--st-glass)}
+:root.station #panel{border-right:1px solid var(--st-rim);box-shadow:inset -1px 0 0 rgba(255,255,255,.7)}
+:root.station #inspector{border-left:1px solid var(--st-rim);box-shadow:inset 1px 0 0 rgba(255,255,255,.7)}
+:root.station.dark #panel,:root.station.dark #inspector{box-shadow:none}
+:root.station #panel h3,:root.station .insp-head h3{font:700 16px/1.2 "Avenir Next","Segoe UI","Noto Sans",sans-serif;text-transform:none;letter-spacing:.2px;color:var(--st-cobalt)}
+:root.station.dark #panel h3,:root.station.dark .insp-head h3{color:#bfe0ff}
+:root.station #panel h3::before,:root.station .insp-head h3::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px;background:radial-gradient(circle at 35% 30%,#fff 0%,#9be0c2 30%,var(--st-jade) 70%,var(--st-jade-deep) 100%);box-shadow:0 0 0 1px rgba(47,107,79,.5)}
+:root.station #panel h4,:root.station .sec h4{text-transform:none;letter-spacing:.2px;font-size:12px;font-weight:700;color:var(--muted)}
+:root.station #panel h4::after,:root.station .sec h4::after{border-top:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--st-rim),rgba(159,187,210,0))}
+
+/* ---------- buttons, switches, chips ---------- */
+:root.station .btn{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:10px;color:var(--text);box-shadow:var(--st-shine),0 1px 2px rgba(8,36,80,.12)}
+:root.station .btn:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station .btn.accent{background:var(--st-gel-blue);border:1px solid #1873b8;color:#fff;font-weight:700;text-shadow:0 1px 0 rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(8,36,80,.3)}
+:root.station .btn.accent:hover{filter:brightness(1.06)}
+:root.station .ibtn{border-radius:9px}
+:root.station .ibtn:hover{background:var(--accent-soft)}
+:root.station .seg{background:linear-gradient(180deg,#cfe0ec,#dfebf4);border:1px solid var(--st-rim);border-radius:10px;padding:2px;box-shadow:inset 0 1px 2px rgba(8,36,80,.16)}
+:root.station.dark .seg{background:linear-gradient(180deg,#0b1830,#12233d)}
+:root.station .seg button{border-radius:8px}
+:root.station .seg button.on{background:var(--st-gel);color:var(--text);box-shadow:var(--st-shine),0 1px 2px rgba(8,36,80,.25)}
+:root.station .chip{border-radius:999px;border-color:var(--st-rim);background:var(--st-gel)}
+:root.station .chip:hover{border-color:var(--st-aqua)}
+:root.station .chip.on{background:var(--st-gel-blue);border-color:#1873b8;color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.4)}
+:root.station .tbtn,:root.station .toolcard,:root.station .tstyle,:root.station .pair,:root.station .egrid button,:root.station .gfxgrid button,:root.station .fmt,:root.station .preset,:root.station .upcard,:root.station .wtpl{border-radius:10px;border-color:var(--st-rim);background:var(--st-gel)}
+:root.station .tbtn:hover,:root.station .toolcard:hover,:root.station .tstyle:hover,:root.station .pair:hover,:root.station .egrid button:hover,:root.station .gfxgrid button:hover,:root.station .fmt:hover,:root.station .preset:hover,:root.station .upcard:hover,:root.station .wtpl:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station .fmt.on,:root.station .preset.on{background:var(--st-gel-blue);border-color:#1873b8;color:#fff}
+:root.station .fmt.on small,:root.station .preset.on small{color:#e6f4ff}
+:root.station .tcard .thumbbox{border-radius:10px;border-color:var(--st-rim);box-shadow:0 1px 3px rgba(8,36,80,.14)}
+:root.station .tcard:hover .thumbbox{border-color:var(--st-aqua);box-shadow:0 0 0 3px rgba(42,163,236,.25)}
+:root.station .linky{color:var(--accent)}
+:root.station .hint.ok{color:var(--st-jade-deep)}
+:root.station.dark .hint.ok{color:#7fe0b8}
+:root.station .search,:root.station .wide-in{border-radius:999px}
+
+/* a switched-on tool keeps the glowing red (5 Dec 2026), as a glossy vermilion */
+:root.station .toolcard.on,:root.station .tbtn.on,:root.station .wbtn.on,:root.station #toolbar .tool.on:not([data-k="select"]):not([data-k="hand"]){background:var(--st-gel-red)!important;color:#fff!important;border-color:#b52e1b!important;text-shadow:0 1px 0 rgba(90,10,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 2px rgba(224,69,47,.28),0 0 12px rgba(224,69,47,.55)!important}
+
+/* ---------- menus, pop-ups, dialogs, toasts ---------- */
+:root.station .pop,:root.station .menu{background:var(--st-glass);border:1px solid var(--st-rim);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 30px rgba(8,36,80,.28)}
+:root.station.dark .pop,:root.station.dark .menu{box-shadow:0 12px 30px rgba(0,0,0,.6)}
+:root.station .menu button{border-radius:8px}
+:root.station .menu button:hover,:root.station .menu button.kb{background:var(--st-gel-blue);color:#fff}
+:root.station .menu button:hover kbd,:root.station .menu button.kb kbd{color:#e6f4ff}
+:root.station .menu hr{border:0;height:1px;margin:5px 8px;background:linear-gradient(90deg,rgba(159,187,210,0),var(--st-rim),rgba(159,187,210,0))}
+:root.station .modal{background:var(--st-glass);border:1px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 1px var(--st-rim),0 24px 60px rgba(4,20,56,.45)}
+:root.station.dark .modal{border-color:#2b4567;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+:root.station .modal h2{font:700 19px/1.2 "Avenir Next","Segoe UI","Noto Sans",sans-serif;color:var(--st-cobalt);letter-spacing:.1px}
+:root.station.dark .modal h2{color:#cfe7ff}
+:root.station .toast{background:linear-gradient(180deg,#1d426f,#12294a);color:#eaf5ff;border:1px solid #4d87c2;border-radius:999px;box-shadow:inset 0 1px 0 rgba(160,210,255,.35),0 8px 22px rgba(4,20,56,.4)}
+:root.station #busy.on{background:rgba(6,18,44,.4)}
+:root.station .pal{background:var(--st-glass);border:1px solid var(--st-rim);border-radius:18px;box-shadow:0 24px 60px rgba(4,20,56,.45)}
+:root.station .pal-in{border-radius:999px}
+:root.station .pal-item{border-radius:10px}
+:root.station .pal-item.on{background:var(--st-gel-blue);color:#fff}
+:root.station .pal-item.on small,:root.station .pal-item.on kbd{color:#e6f4ff}
+
+/* ---------- the design stage ---------- */
+:root.station #stage{background:var(--workspace)}
+:root.station #toolbar{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:18px;box-shadow:var(--st-shine),0 8px 22px rgba(4,20,56,.35)}
+:root.station #toolbar .tool{border-radius:10px;color:var(--chrome-text)}
+:root.station #toolbar .tool:hover{background:var(--accent-soft)}
+:root.station #toolbar .tool.on{background:var(--st-gel-blue);color:#fff}
+:root.station #quick{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:999px;box-shadow:var(--st-shine),0 6px 18px rgba(4,20,56,.3);color:var(--chrome-text)}
+:root.station #quick button{color:var(--chrome-text);border-radius:999px}
+:root.station #quick button:hover{background:var(--accent-soft)}
+:root.station #strip{background:var(--st-glass);border-top:1px solid var(--st-rim)}
+:root.station .sbtn{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:999px;color:var(--text);box-shadow:var(--st-shine)}
+:root.station .sbtn:hover{border-color:var(--st-aqua);background:var(--st-gel-hover)}
+:root.station .sbtn.accent{background:var(--st-gel-blue);color:#fff;border-color:#1873b8}
+:root.station .sthumb{border-radius:10px}
+:root.station .sthumb.on{box-shadow:0 0 0 2px var(--st-aqua),0 0 12px rgba(42,163,236,.45)}
+:root.station .sthumb.add{border-radius:10px;border-color:var(--st-rim)}
+:root.station .layer.on,:root.station .pageitem.on,:root.station .histitem.on,:root.station .hit.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--st-aqua)}
+
+/* ---------- Write ---------- */
+:root.station #writer{background:var(--bg)}
+:root.station .w-ribbon{background:var(--st-bar);border-bottom:1px solid var(--st-rim);box-shadow:0 2px 8px rgba(8,36,80,.12)}
+:root.station .w-tabs{background:linear-gradient(180deg,#c9dcea,#dbe9f3);border:1px solid var(--st-rim);border-radius:999px;padding:2px;box-shadow:inset 0 1px 3px rgba(8,36,80,.2)}
+:root.station.dark .w-tabs{background:linear-gradient(180deg,#0b1830,#12233d)}
+:root.station .w-tabs button{border-radius:999px;color:var(--chrome-muted);font-weight:600}
+:root.station .w-tabs button:hover{color:var(--chrome-text);background:rgba(255,255,255,.4)}
+:root.station .w-tabs button.on{background:var(--st-gel-blue);color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(8,36,80,.35)}
+:root.station .wgroup{background:rgba(255,255,255,.55);border:1px solid var(--st-rim);border-radius:12px;box-shadow:var(--st-shine)}
+:root.station.dark .wgroup{background:rgba(10,24,48,.5)}
+:root.station .wbtn{border-radius:8px;color:var(--chrome-text)}
+:root.station .wbtn:hover{background:var(--st-gel-hover);box-shadow:0 0 0 1px var(--st-aqua)}
+:root.station .wfont,:root.station .w-ribbon select{border-radius:8px}
+:root.station .w-view{background:var(--st-gel-jade);color:#fff;border:1px solid #1f8a63;border-radius:999px;font-weight:700;text-shadow:0 1px 0 rgba(0,60,40,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(8,60,40,.3)}
+:root.station .w-view:hover{filter:brightness(1.06)}
+:root.station .w-wrap{background:var(--st-space)}
+:root.station .w-sheet{border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 14px 44px rgba(0,10,40,.55)}
+:root.station .w-side{background:var(--st-glass);border-left:1px solid var(--st-rim)}
+:root.station .w-status{background:var(--st-bar);border-top:1px solid var(--st-rim);color:var(--chrome-muted)}
+:root.station .outline button{border-radius:8px}
+:root.station .outline button:hover{background:var(--accent-soft)}
+:root.station .pv{background:var(--st-space)}
+:root.station .pv-bar{background:var(--st-bar);border-bottom:1px solid var(--st-rim);color:var(--chrome-text)}
+:root.station .pv-bar button{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:999px;color:var(--chrome-text)}
+:root.station .pv-bar button.accent{background:var(--st-gel-blue);color:#fff;border-color:#1873b8}
+:root.station .pv-seg{border-radius:999px}
+:root.station .pv-seg button.on{background:var(--st-gel-blue);color:#fff}
+
+/* ---------- photo editor, video editor, slideshow chrome ---------- */
+:root.station .pe{background:var(--bg)}
+:root.station .pe-top{background:var(--st-bar);border-bottom:1px solid var(--st-rim);color:var(--chrome-text)}
+:root.station .pe-menu{border-radius:999px;color:var(--chrome-text)}
+:root.station .pe-menu:hover{background:var(--st-gel-blue);color:#fff}
+:root.station .pe-optbar{background:var(--st-glass);border-bottom:1px solid var(--st-rim)}
+:root.station .pe-tools{background:var(--st-rail)}
+:root.station .pe-tools button{color:#d7e9fa;border-radius:10px}
+:root.station .pe-tools button:hover{background:rgba(255,255,255,.16);color:#fff}
+:root.station .pe-tools button.on{background:var(--st-gel-red);color:#fff;box-shadow:0 0 10px rgba(224,69,47,.55)}
+:root.station .pe-stage{background:var(--st-space)}
+:root.station .pe-side{background:var(--st-glass);border-left:1px solid var(--st-rim)}
+:root.station .pe-side h3{color:var(--st-cobalt);text-transform:none;letter-spacing:.2px}
+:root.station.dark .pe-side h3{color:#bfe0ff}
+:root.station .pe-layer{border-radius:10px}
+:root.station .pe-layer.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--st-aqua)}
+:root.station .pe-hist button.on{background:var(--accent-soft)}
+:root.station .photo-bar{background:var(--st-bar);color:var(--chrome-text)}
+:root.station .pbtn{border-radius:999px}
+
+/* ---------- first-start agreement and other shared sheets ---------- */
+:root.station .terms-back{background:var(--st-space)}
+:root.station .terms{background:var(--st-glass);border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:0 0 0 1px var(--st-rim),0 28px 70px rgba(0,12,44,.6);color:var(--text)}
+:root.station .terms h1,:root.station .terms h2{color:var(--st-cobalt)}
+:root.station.dark .terms h1,:root.station.dark .terms h2{color:#cfe7ff}
+
+/* ---------- the sky behind things ---------- */
+:root.station .w-wrap,:root.station .pv,:root.station .pe-stage,:root.station .terms-back,:root.station .home-back{background:#55c2f4 url("../img/sky-day.jpg") center bottom/cover no-repeat}
+:root.station.dark .w-wrap,:root.station.dark .pv,:root.station.dark .pe-stage,:root.station.dark .terms-back,:root.station.dark .home-back{background:#0a3766 url("../img/sky-dusk.jpg") center bottom/cover no-repeat}
+
+/* ---------- the Home button in the top bar ---------- */
+:root.station #homeBtn{background:var(--st-gel-blue);color:#fff;border:1px solid #146cab;border-radius:999px;font-weight:700;text-shadow:0 1px 0 rgba(0,40,90,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(8,36,80,.3)}
+
+/* ---------- Home (web/js/start.js): a glass window on the sky ---------- */
+:root.station .home{margin:22px auto;color:#0d2a4d;background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(236,248,255,.60) 100%);border:1px solid rgba(255,255,255,.95);border-radius:26px;box-shadow:0 0 0 1px rgba(30,110,180,.35),0 26px 60px rgba(4,40,90,.35),inset 0 1px 0 #fff}
+:root.station .home-gate{background:url("../img/ico-design.png") center/contain no-repeat;border-radius:0}
+:root.station .home-title{font:700 32px/1.1 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.2px;color:#0c3566;text-shadow:0 1px 0 #fff}
+:root.station .home-sub{color:#2c5178}
+:root.station .home-x{background:var(--st-gel);color:#0d2a4d;border:1px solid var(--st-rim);border-radius:999px;box-shadow:var(--st-shine),0 1px 3px rgba(8,36,80,.2)}
+:root.station .home-ask{background:linear-gradient(180deg,#ffffff,#eef7fd);border:1px solid #fff;border-radius:999px;box-shadow:0 0 0 1px #6fb0e0,0 0 0 5px rgba(120,200,255,.28),0 10px 22px rgba(4,40,90,.22),inset 0 2px 4px rgba(8,36,80,.12)}
+:root.station .home-ask input{background:none;border:0;box-shadow:none;color:#0e1a2c}
+:root.station .home-ask input:focus{box-shadow:none}
+:root.station .home-ask:focus-within{box-shadow:0 0 0 1px #2aa3ec,0 0 0 6px rgba(80,190,255,.45),0 10px 22px rgba(4,40,90,.22),inset 0 2px 4px rgba(8,36,80,.12)}
+:root.station .home-go{background:var(--st-gel-jade);color:#fff;border:1px solid #1f8a63;border-radius:999px;font-weight:700;text-shadow:0 1px 0 rgba(0,60,40,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+:root.station .home-hits{background:linear-gradient(180deg,#fcfeff,#eef6fb);border:1px solid #9fbbd2;border-radius:16px;box-shadow:0 18px 44px rgba(0,30,70,.35);color:#0e1a2c}
+:root.station .home-hit{border-radius:10px}
+:root.station .home-hit.on,:root.station .home-hit:hover{background:var(--st-gel-blue);color:#fff}
+:root.station .home-hit.on small,:root.station .home-hit:hover small{color:#e6f4ff}
+:root.station .home-try{color:#2c5178}
+:root.station .home-chip{background:var(--st-gel);border:1px solid var(--st-rim);color:#0d2a4d;border-radius:999px;box-shadow:var(--st-shine),0 1px 2px rgba(8,36,80,.16)}
+:root.station .home-chip:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station .home-tile{align-items:center;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(240,249,255,.95) 46%,rgba(206,234,252,.92) 54%,rgba(228,245,255,.95) 100%);border:1px solid #fff;border-radius:22px;color:#0e1a2c;box-shadow:0 0 0 1px #8fc0e4,0 10px 20px rgba(4,40,90,.22),inset 0 1px 0 #fff;transition:transform .12s ease}
+:root.station .home-tile:hover{transform:translateY(-4px);box-shadow:0 0 0 2px #2aa3ec,0 0 22px rgba(80,190,255,.65),0 16px 30px rgba(4,40,90,.28),inset 0 1px 0 #fff}
+:root.station .home-tile b{color:#0c3566}
+:root.station .home-tile small{color:#43607f}
+:root.station .home-ico{width:104px;height:104px;align-self:center;background:center/contain no-repeat;border:0;border-radius:0;box-shadow:none}
+:root.station .home-ico svg{display:none}
+:root.station .home-ico.k-doc{background-image:url("../img/ico-doc.png")}
+:root.station .home-ico.k-sheet{background-image:url("../img/ico-sheet.png")}
+:root.station .home-ico.k-slides{background-image:url("../img/ico-slides.png")}
+:root.station .home-ico.k-design{background-image:url("../img/ico-design.png")}
+:root.station .home-ico.k-pdf{background-image:url("../img/ico-pdf.png")}
+:root.station .home-ico.k-photo{background-image:url("../img/ico-photo.png")}
+:root.station .home-ico.k-video{background-image:url("../img/ico-video.png")}
+:root.station .home-ico.k-open{background-image:url("../img/ico-open.png")}
+:root.station .home h2{color:#0c3566;font:700 14px/1.2 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.3px;text-transform:none}
+:root.station .home h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(31,143,224,.6),rgba(31,143,224,0))}
+:root.station .home-row{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:14px;color:#0e1a2c;box-shadow:var(--st-shine),0 2px 5px rgba(4,40,90,.12)}
+:root.station .home-row:hover{background:var(--st-gel-hover);border-color:var(--st-aqua)}
+:root.station .home-row small{color:#506684}
+:root.station .home-kind{border-radius:8px;color:#fff;text-shadow:0 1px 0 rgba(0,30,70,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+:root.station .home-foot,:root.station .home-foot .chk,:root.station .home .hint{color:#2c5178}
+:root.station .home-tip{background:rgba(255,255,255,.75);border:1px solid #fff;border-radius:14px;color:#0d2a4d}
+:root.station .home-cloud{display:none}
+
+/* the same window after dark */
+:root.station.dark .home{color:#eaf5ff;background:linear-gradient(180deg,rgba(18,44,78,.86),rgba(12,34,62,.78));border-color:#4d80b0;box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(190,225,255,.3)}
+:root.station.dark .home-title,:root.station.dark .home h2,:root.station.dark .home-tile b{color:#eaf6ff;text-shadow:none}
+:root.station.dark .home-sub,:root.station.dark .home-try,:root.station.dark .home-foot,:root.station.dark .home-foot .chk,:root.station.dark .home .hint{color:#b9d6f0}
+:root.station.dark .home-tile{background:var(--st-gel);border-color:#4d80b0;color:#eaf6ff;box-shadow:0 10px 20px rgba(0,0,0,.4),var(--st-shine)}
+:root.station.dark .home-tile small,:root.station.dark .home-row small{color:#b9d6f0}
+:root.station.dark .home-x,:root.station.dark .home-chip,:root.station.dark .home-row{color:#eaf6ff}
+:root.station.dark .home-tip{background:rgba(20,50,90,.8);border-color:#4d80b0;color:#eaf6ff}
+
+/* Solid surfaces (the shared look's default): what is behind a dialog or the agreement is dimmed, never blurred.
+   The older looks blur it; this one does not, so nothing in this look is see-through. */
+:root.station .modal-back{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,18,40,.55)}
+:root.station .terms-back{backdrop-filter:none;-webkit-backdrop-filter:none}

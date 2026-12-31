@@ -1,0 +1,23 @@
+link https: beta <a href="https://example.org">gamma</a> delta
+link www.: beta <a href="https://www.example.org">gamma</a> delta message: 
+link with nothing selected: beta gamma delta asked for an address: false message: Select the words that should become the link first.
+comment: <p>Alpha</p><p>beta <mark class="comment" title="note" data-comment="note">gamma</mark> delta</p>
+symbol: <p>Alpha</p><p>beta ©gamma delta</p>
+table default 3 x 3
+table: <p>Alpha</p><p>beta&nbsp;</p><table class="wt"><tbody><tr><th><br></th><th><br></th></tr><tr><td><br></td><td><br></td><
+errors per key before 0
+after 1 starter(s): errors per key press 0 
+after 2 starter(s): errors per key press 0 
+dialogs open 2
+after a snapshot: dialogs 1 Snapshots of “Letter”
+errors per key press 0
+z: pop 70 dialog 60
+Escape with a colour pop-up over a dialog: dialog true pop-up false
+palette after Escape when its box lost the cursor: false
+palette toggled off false
+photo rotate with words: errors 0 layers pixel,pixel
+transform ended by Escape false
+recording box true
+after Escape true
+after Cancel false 
+SCRIPT OK: 0 file(s)

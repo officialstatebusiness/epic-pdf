@@ -1,0 +1,25 @@
+// Usage: SCRIPT=iso2.js tests/crawl/run.sh 60 - Write mode against the top menus; video editor pop-ups; zoom through the menu (no timer or host replacements except print/save panels)
+const E = CC.E, U = CC.UI, L = epic.log, slp = (ms) => new Promise((r) => setTimeout(r, ms));
+window.addEventListener('error', (e) => L('ERROR', e.message.slice(0, 160)));
+const calls = []; const hc = CC.Host.call; CC.Host.call = async (c, a) => { calls.push(c + (a && a.html ? ':' + (a.html.includes('Alpha') ? 'DOCUMENT' : 'DESIGN') : '')); if (/^(print|saveTo|saveFile|openFiles)$/.test(c)) return true; return hc(c, a); };
+const key = (k) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+const menu = (m, label) => { document.querySelector(`#menus [data-menu="${m}"]`).click(); const b = [...document.querySelectorAll('.pop.menu button')].find((x) => x.textContent.startsWith(label)); if (!b) { L('no item', label); U.closePop(); return; } b.click(); };
+const z0 = E.view.z; menu('View', 'Zoom in'); L('menu zoom', z0, E.view.z); await slp(300);
+const n = CC.make.text({ x: 50, y: 50, text: 'design words' }); E.add(n); const items = () => E.doc.pages[0].items.length; L('design items', items(), 'pages', E.doc.pages.length);
+CC.W.newDoc(); await slp(500); const b = CC.W.x.body; b.innerHTML = '<p>Alpha beta gamma</p>'; CC.W.x.changed(); L('mode', U.mode, 'menus shown', getComputedStyle(document.getElementById('menus')).display, document.getElementById('menus').getBoundingClientRect().width);
+document.querySelector('#menus [data-menu="Edit"]').click(); L('Edit menu in Write', [...document.querySelectorAll('.pop.menu button')].map((x) => x.textContent).slice(0, 12).join(' | ')); U.closePop();
+b.focus(); const r = document.createRange(); r.selectNodeContents(b.firstChild); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('insertText', false, 'Alpha NEW'); await slp(100);
+L('doc', b.textContent); menu('Edit', 'Undo'); await slp(200); L('after Edit > Undo in Write: doc', b.textContent, 'design items', items());
+document.querySelector('#undo').click(); await slp(100); L('after the undo button: doc', b.textContent);
+menu('Edit', 'Redo'); await slp(200); L('after Edit > Redo: doc', b.textContent, 'design items', items());
+E.selectAll(); menu('Edit', 'Delete'); await slp(200); L('after Edit > Delete in Write: doc', b.textContent, 'design items', items()); E.undo();
+menu('Arrange', 'Add page'); await slp(200); L('Arrange > Add page in Write: design pages', E.doc.pages.length, 'mode', U.mode);
+menu('Edit', 'Find & replace'); await slp(300); L('Edit > Find & replace in Write:', (document.querySelector('.modal h2') || {}).textContent, 'fields', document.querySelectorAll('.modal input').length); const f = document.querySelectorAll('.modal input'); if (f.length > 1) { f[0].value = 'Alpha'; f[1].value = 'Omega'; document.querySelector('.modal .accent').click(); await slp(200); } L('doc', b.textContent, 'toast', (document.querySelector('#toasts') || {}).textContent); while (document.querySelector('.modal-back')) { [...document.querySelectorAll('.modal-actions button')][0].click(); await slp(50); }
+menu('File', 'Export'); await slp(300); L('File > Export in Write:', (document.querySelector('.modal') || { textContent: '' }).textContent.slice(0, 160)); while (document.querySelector('.modal-back')) { [...document.querySelectorAll('.modal-actions button')][0].click(); await slp(50); }
+calls.length = 0; menu('File', 'Print…'); await slp(2500); L('File > Print in Write:', calls.join(), 'mode', U.mode);
+calls.length = 0; CC.Cmd.run('fl.print'); await slp(1500); L('command Print in Write:', calls.join()); CC.Cmd.run('fl.export'); await slp(200); L('command Export in Write:', (document.querySelector('.modal') || { textContent: '' }).textContent.slice(0, 100)); while (document.querySelector('.modal-back')) { [...document.querySelectorAll('.modal-actions button')][0].click(); await slp(50); }
+window.EpicCommand('export'); await slp(200); L('Mac menu bar Export in Write:', (document.querySelector('.modal') || { textContent: '' }).textContent.slice(0, 100)); while (document.querySelector('.modal-back')) { [...document.querySelectorAll('.modal-actions button')][0].click(); await slp(50); }
+b.focus(); document.execCommand('insertText', false, 'Q'); const t1 = b.textContent, i1 = items(); window.EpicCommand('undo'); await slp(200); L('Mac menu bar Undo in Write: doc', t1, '->', b.textContent, 'design items', i1, items());
+menu('View', 'Zoom in'); 
+// video editor: Escape with a colour pop-up open
+U.setMode('design'); await CC.Cut.open(); await slp(300); CC.Cut._.addTitle(); await slp(300); const cb = document.querySelector('.cut .colorbtn'); L('video colour button', !!cb); if (cb) { cb.click(); await slp(100); const pop = document.querySelector('.color-pop'); L('z pop/editor', getComputedStyle(pop).zIndex, getComputedStyle(document.querySelector('.cut')).zIndex); key('Escape'); await slp(200); L('after Escape: editor open', CC.Cut.isOpen(), 'pop-up open', !!document.querySelector('.color-pop')); }

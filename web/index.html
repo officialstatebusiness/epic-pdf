@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' epic: https://app.epicpdf; img-src 'self' data: blob: epic: https://app.epicpdf; font-src 'self' data: epic: https://app.epicpdf; style-src 'self' 'unsafe-inline' epic: https://app.epicpdf; script-src 'self' epic: https://app.epicpdf; connect-src 'self' data: blob:; media-src 'self' data: blob:">
+<title>EPIC PDF</title>
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/rock.css">
+<link rel="stylesheet" href="css/cut.css">
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/station.css">
+<link rel="stylesheet" href="css/studio2.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/win.css">
+<style id="writer-css">
+.wbody{font:12pt/1.5 Georgia,"Times New Roman",serif;color:#17181d;outline:none;min-height:400px;column-gap:40px;word-wrap:break-word}
+.wbody h1{font:700 28pt/1.2 "Avenir Next","Segoe UI",Arial,sans-serif;margin:0 0 12pt}
+.wbody h2{font:700 20pt/1.25 "Avenir Next","Segoe UI",Arial,sans-serif;margin:18pt 0 6pt}
+.wbody h3{font:700 16pt/1.3 "Avenir Next","Segoe UI",Arial,sans-serif;margin:14pt 0 6pt}
+.wbody h4{font:700 13pt/1.3 "Avenir Next","Segoe UI",Arial,sans-serif;margin:12pt 0 4pt}
+.wbody p{margin:0 0 12pt}
+.wbody blockquote{margin:0 0 12pt 0;padding:4pt 0 4pt 16pt;border-left:3px solid #e8b85c;color:#55514a;font-style:italic}
+.wbody pre{font:10.5pt/1.45 Menlo,Consolas,monospace;background:#f6f3ec;padding:10pt;border-radius:6px;white-space:pre-wrap}
+.wbody table.wt{border-collapse:collapse;width:100%;margin:0 0 12pt}
+.wbody table.wt td,.wbody table.wt th{border:1px solid #d9d2c4;padding:5pt 7pt;vertical-align:top;min-width:30px}
+.wbody table.wt th{background:#f6efe0;text-align:left}
+.wbody img{max-width:100%;border-radius:2px}
+.wbody p.pic{break-inside:avoid}
+.wbody p.pic-l{float:left;margin:3pt 14pt 6pt 0;max-width:100%}
+.wbody p.pic-r{float:right;margin:3pt 0 6pt 14pt;max-width:100%}
+.wbody .cap{display:block;margin-top:3pt;font-size:.86em;line-height:1.35;color:#555c66}
+.wbody a.fig-ref{color:inherit;text-decoration:none;cursor:pointer}
+.wbody a.fig-ref.lost{color:#c0392b}
+.wbody .pagebreak,.wbody .footnotes{clear:both}
+.wbody.num-heads{counter-reset:h2n}
+.wbody.num-heads h2{counter-reset:h3n h4n;counter-increment:h2n}.wbody.num-heads h3{counter-reset:h4n;counter-increment:h3n}.wbody.num-heads h4{counter-increment:h4n}
+.wbody.num-heads h2::before{content:counter(h2n) " "}.wbody.num-heads h3::before{content:counter(h2n) "." counter(h3n) " "}.wbody.num-heads h4::before{content:counter(h2n) "." counter(h3n) "." counter(h4n) " "}
+.wbody.num-heads .toc{counter-reset:t2n}
+.wbody.num-heads .toc-h2{counter-reset:t3n t4n;counter-increment:t2n}.wbody.num-heads .toc-h3{counter-reset:t4n;counter-increment:t3n}.wbody.num-heads .toc-h4{counter-increment:t4n}
+.wbody.num-heads .toc-h2::before{content:counter(t2n) " "}.wbody.num-heads .toc-h3::before{content:counter(t2n) "." counter(t3n) " "}.wbody.num-heads .toc-h4::before{content:counter(t2n) "." counter(t3n) "." counter(t4n) " "}
+@supports (counter-set:a 0){.wbody.num-heads{counter-reset:h2n h3n h4n}.wbody.num-heads .toc{counter-reset:t2n t3n t4n}.wbody.num-heads :is(h2,h3,.toc-h2,.toc-h3){counter-reset:none}.wbody.num-heads h2{counter-set:h3n 0 h4n 0}.wbody.num-heads h3{counter-set:h4n 0}.wbody.num-heads .toc-h2{counter-set:t3n 0 t4n 0}.wbody.num-heads .toc-h3{counter-set:t4n 0}}
+.wbody .idx-list{margin:0 0 12pt}.wbody .idx-list p{margin:0 0 3pt}
+.wbody .ln{position:relative}
+.wbody .ln::before{content:attr(data-n);position:absolute;left:var(--ln);bottom:.15em;width:28px;text-align:right;text-indent:0;font:400 8pt/1 Arial,sans-serif;color:#808080;letter-spacing:0;text-transform:none}
+.wbody a{color:#2f5fd0}
+.wbody ul.checks{list-style:none;padding-left:4px}
+.wbody ul.checks li::before{content:"☐  "}
+.wbody ul.checks li.done::before{content:"☑  "}
+.wbody ul.checks li.done{text-decoration:line-through;color:#888}
+.wbody mark.comment{background:#ffe9a8;border-bottom:2px solid #f5b400}
+.wbody mark.comment.done{background:none;border-bottom:0;color:inherit}
+.wbody .toc p{margin:0 0 4pt}.wbody .toc .toc-h3{padding-left:18pt}.wbody .toc .toc-h4{padding-left:36pt}
+.wbody .footnotes{font-size:10pt;color:#55514a;margin-top:24pt}
+.wbody .pagebreak{border-top:2px dashed #e8b85c;margin:18pt 0;height:0;break-after:page}
+.wbody .callout{margin:0 0 12pt;padding:10pt 14pt;border-radius:8px;border:1px solid #e6dcc6;background:#fbf6ea}
+.wbody .callout p:last-child{margin-bottom:0}
+.wbody .callout.tip{background:#eef8f1;border-color:#bfe2cb}.wbody .callout.warn{background:#fff1ec;border-color:#f6c2ae}.wbody .callout.idea{background:#f1f3fd;border-color:#c9cff2}
+.wbody .dropcap{float:left;font-size:3.6em;line-height:.82;padding:4pt 6pt 0 0;font-weight:700;color:#c2560e}
+.wbody .cite{color:#5a4a2a}
+.wbody .refs{font-size:11pt}.wbody .refs p{padding-left:24pt;text-indent:-24pt;margin:0 0 6pt}
+.wbody .scene{font:700 12pt/1.4 "Courier New",monospace;text-transform:uppercase;margin:18pt 0 6pt}
+.wbody .action{font:12pt/1.4 "Courier New",monospace}
+.wbody .character{font:12pt/1.4 "Courier New",monospace;text-transform:uppercase;margin:12pt 0 0 36%}
+.wbody .dialogue{font:12pt/1.4 "Courier New",monospace;margin:0 20% 12pt 20%}
+.wbody.focusing > *:not([data-wcur]){opacity:.22;transition:opacity .35s}
+.wbody.focusing > [data-wcur]{opacity:1;transition:opacity .2s}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand" title="EPIC PDF">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb627"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><path d="M7 3 L20 3 L25 8 L25 29 L7 29 Z" fill="#f6f2ea"/><path d="M20 3 L20 8 L25 8 Z" fill="#cfc6b4"/><rect x="10" y="9" width="3" height="15" rx=".8" fill="url(#amber)"/><rect x="10" y="9" width="11" height="3" rx=".8" fill="url(#amber)"/><rect x="10" y="15" width="8.5" height="3" rx=".8" fill="url(#amber)"/><rect x="10" y="21" width="12" height="3" rx=".8" fill="url(#amber)"/><path d="M27 1.5 L28 4 L30.5 5 L28 6 L27 8.5 L26 6 L23.5 5 L26 4 Z" fill="#ffc94d"/></svg>
+      <span class="seal no-t" aria-hidden="true">E</span>
+      <span class="word">EPIC<b>PDF</b></span>
+    </div>
+    <button id="homeBtn" type="button" title="Home: every tool and your files">⌂ Home</button>
+    <nav id="menus"><button data-menu="File">File</button><button data-menu="Edit">Edit</button><button data-menu="View">View</button><button data-menu="Slides">Slides</button><button data-menu="Arrange">Arrange</button><button data-menu="Make">Make</button></nav>
+    <button id="undo" class="ibtn" title="Undo (⌘Z)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18"><path d="M9 7 L4 12 L9 17 M4 12 L14 12 C18 12 20 14 20 17 C20 18 20 19 19 20"/></svg></button>
+    <button id="redo" class="ibtn" title="Redo (⇧⌘Z)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18"><path d="M15 7 L20 12 L15 17 M20 12 L10 12 C6 12 4 14 4 17 C4 18 4 19 5 20"/></svg></button>
+    <input id="title" spellcheck="false" title="Name of this design">
+    <button id="saveBtn" class="btn small" title="Save (⌘S) — hold Shift for Save as">Save</button>
+    <span id="saveState"></span>
+    <div class="spacer"></div>
+    <div id="modeSwitch" class="seg"><button data-m="design" class="on">Design</button><button data-m="write" title="Documents: letters, essays, reports">Write</button><button data-m="sheet" title="Spreadsheet: tables, sums and charts">Sheet</button><button data-m="video" title="Video editor: cut and join clips, add titles and music">Video</button><button data-m="photo" title="Photo editor: layers, retouching, filters and effects">Photo</button></div>
+    <button id="grammarBtn" class="btn small" title="Grammar check"><span>Grammar</span> <b class="no-t">✓</b></button>
+    <div class="zoom design-only"><button id="zoomOut" class="ibtn" title="Zoom out">−</button><button id="zoomPct" title="Actual size">100%</button><button id="zoomIn" class="ibtn" title="Zoom in">+</button><button id="zoomFit" class="btn small" title="Fit page (⌘0)">Fit</button></div>
+    <button id="presentBtn" class="btn design-only" title="Present slideshow (⌘↩)">▶ Present</button>
+    <button id="bellBtn" class="btn write-only" hidden></button>
+    <button id="shareBtn" class="btn" title="Work on this together">Share</button>
+    <button id="exportBtn" class="btn accent">Export</button>
+  </header>
+  <nav id="tabs" aria-label="Open projects"></nav>
+  <nav id="rail" class="design-only"></nav>
+  <aside id="panel" class="design-only"></aside>
+  <main id="stage" class="design-only"><canvas id="canvas"></canvas><div id="toolbar"></div></main>
+  <section id="strip" class="design-only"></section>
+  <aside id="inspector" class="design-only"></aside>
+  <section id="writer" class="write-only"></section>
+</div>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<div id="busy"></div>
+<script src="js/util.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-data.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/terms.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/model.js"></script>
+<script src="js/render.js"></script>
+<script src="js/media.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/grammar.js"></script>
+<script src="js/host.js"></script>
+<script src="js/save.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/templates2.js"></script>
+<script src="js/graphics.js"></script>
+<script src="js/export.js"></script>
+<script src="js/pdfwrite.js"></script>
+<script src="js/gif.js"></script>
+<script src="js/import.js"></script>
+<script src="js/present.js"></script>
+<script src="js/vdoc.js"></script>
+<script src="js/cut.js"></script>
+<script src="js/studiofx.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/perf.js"></script>
+<script src="js/look.js"></script>
+<script src="js/brushes.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/docxin.js"></script>
+<script src="js/docxkeep.js"></script>
+<script src="js/writer.js"></script>
+<script src="js/pageview.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/more.js"></script>
+<script src="js/writer2.js"></script>
+<script src="js/wdesk.js"></script>
+<script src="js/wreview.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/textart.js"></script>
+<script src="js/markup.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/script.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sheetcalc.js"></script>
+<script src="js/sheetfn.js"></script>
+<script src="js/sheetbook.js"></script>
+<script src="js/sheetops.js"></script>
+<script src="js/sheetio.js"></script>
+<script src="js/sheetstart.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/sheetchart.js"></script>
+<script src="js/sheetdlg.js"></script>
+<script src="js/sheetui.js"></script>
+<script src="js/lucky.js"></script>
+<script src="js/start.js"></script>
+<script src="js/win.js"></script>
+<script src="js/feel.js"></script>
+<script src="js/share.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

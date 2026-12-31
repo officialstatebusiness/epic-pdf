@@ -1,0 +1,316 @@
+/* EPIC PDF 2.11: parts shared by every look. The Home screen (web/js/start.js), and Write's ruler, page count
+   and zoom (web/js/wdesk.js). Colours come from the look's variables; the space office look dresses the Home
+   screen further in station.css. */
+
+/* ---------- Home ---------- */
+.home-back{position:fixed;inset:0;z-index:56;overflow:auto;background:var(--bg);overscroll-behavior:contain}
+.home{max-width:1080px;margin:0 auto;padding:34px 28px 28px;color:var(--text);position:relative}
+.home-head{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.home-gate{flex:none;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--accent-soft) 45%,var(--accent) 100%)}
+.home-title{margin:0;font:800 30px/1.1 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.3px}
+.home-sub{margin:5px 0 0;color:var(--muted);font-size:15px}
+.home-askwrap{position:relative;margin:0 0 12px}
+.home-ask{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px}
+.home-ask svg{flex:none;color:var(--muted)}
+.home-ask input{flex:1;min-width:0;font-size:17px;padding:9px 4px;background:none;border:0;outline:0}
+.home-ask input:focus{outline:0;border:0}
+.home-go{flex:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;padding:9px 20px;border-radius:10px}
+.home-hits{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;max-height:360px;overflow:auto}
+.home-hits.on{display:block}
+.home-hit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px}
+.home-hit b{font-weight:600}
+.home-hit small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.home-hit.on,.home-hit:hover{background:var(--accent);color:var(--accent-ink)}
+.home-hit.on small,.home-hit:hover small{color:inherit}
+.home-none{padding:10px 12px;color:var(--muted);font-size:13.5px}
+.home-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.home-chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 14px;font-size:13px}
+.home-chip:hover{border-color:var(--accent)}
+.home-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:8px}
+.home-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:138px;padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);transition:transform .12s ease,box-shadow .12s ease}
+.home-tile:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.home-tile b{font:700 17px/1.2 "Avenir Next","Segoe UI","Noto Sans",sans-serif}
+.home-tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.home-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;margin-bottom:4px}
+.home-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-ico.k-doc{background:linear-gradient(160deg,#6fb7f5,#1f6fd0)}
+.home-ico.k-sheet{background:linear-gradient(160deg,#7fdcb4,#22966d)}
+.home-ico.k-slides{background:linear-gradient(160deg,#ffc27a,#f07f1e)}
+.home-ico.k-design{background:linear-gradient(160deg,#f59ad0,#cf3f93)}
+.home-ico.k-pdf{background:linear-gradient(160deg,#ff9c8c,#dc3d27)}
+.home-ico.k-photo{background:linear-gradient(160deg,#b9a6ff,#6a4fd8)}
+.home-ico.k-video{background:linear-gradient(160deg,#7fe3ee,#1697b5)}
+.home-ico.k-open{background:linear-gradient(160deg,#c9d3df,#75859b)}
+.home h2{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font:700 13px/1.2 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.home-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-list[hidden],.home h2[hidden]{display:none}
+.home-row{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px}
+.home-row:hover{border-color:var(--accent)}
+.home-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.home-row small{flex:none;color:var(--muted);font-size:11.5px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-file{display:flex;min-width:0;position:relative}
+.home-file .home-row{flex:1;padding-right:44px}
+.home-file.pinned .home-row{border-color:var(--accent);border-left-width:4px}
+.home-more{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:30px;padding:0 0 6px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1}
+.home-more:hover,.home-more:focus-visible{background:var(--line);color:var(--text)}
+.file-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0;min-width:min(420px,70vw)}
+.file-facts dt{color:var(--muted)}
+.file-facts dd{margin:0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.home-kind{flex:none;min-width:30px;height:22px;padding:0 6px;border-radius:6px;display:grid;place-items:center;font:700 10px/1 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:.4px;color:#fff;background:#75859b}
+.home-kind.k-design{background:#cf3f93}.home-kind.k-doc{background:#1f6fd0}.home-kind.k-sheet{background:#22966d}.home-kind.k-pdf{background:#dc3d27}.home-kind.k-photo{background:#6a4fd8}.home-kind.k-video{background:#1697b5}.home-kind.k-slides{background:#f07f1e}
+.home-tip{margin:20px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}
+.home-tip b{margin-right:6px}
+.home-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.home-cloud{position:absolute;right:26px;top:26px;width:190px;height:80px;pointer-events:none}
+.home-x{position:absolute;right:22px;top:16px;z-index:2;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 14px;font-size:12.5px}
+.home-x:hover{border-color:var(--accent)}
+@media (max-width:900px){.home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.home-list{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.home-tile{transition:none}.home-tile:hover{transform:none}}
+
+/* ---------- Write: ruler, page count, zoom ---------- */
+#writer{position:relative}
+.w-ruler{position:relative;flex:none;height:24px;overflow:hidden;background:var(--panel);border-bottom:1px solid var(--line);--ruler-paper:#ffffff;--ruler-edge:#dfe5ea;--ruler-ink:#5b6470}
+:root.dark .w-ruler{--ruler-paper:#e9edf2;--ruler-edge:#b9c2cd;--ruler-ink:#3f4853}
+.w-mg{position:absolute;top:0;bottom:0;cursor:ew-resize;touch-action:none}   /* the page's own margins, at both ends of the ruler */
+.w-mg::after{content:"";position:absolute;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--ruler-ink);opacity:.45}
+.w-mg.l::after{right:-1px}.w-mg.r::after{left:-1px}
+.w-mg:hover::after,.w-mg.drag::after{background:var(--accent);opacity:1}
+.w-pnum.l,.w-pnum.r{left:var(--ml,var(--m));right:var(--mr,var(--m))}   /* a page number at one side lines up with the text */
+.w-side-in{width:62px}
+.w-ruler-cv{position:absolute;top:1px;display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.w-rm{position:absolute;width:0;height:0;margin-left:-6px;cursor:ew-resize;touch-action:none}
+.w-rm::before{content:"";position:absolute;left:-4px;top:-3px;width:20px;height:16px}   /* an easier target than the mark itself */
+.w-rm.first{top:1px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--accent)}
+.w-rm.left,.w-rm.right{bottom:1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid var(--accent)}
+.w-rm.right{border-bottom-color:var(--accent2,var(--accent))}
+.w-rm.drag,.w-rm:hover{filter:brightness(1.2) drop-shadow(0 0 3px var(--accent))}
+#writer.focus .w-ruler,#writer.viewing .w-ruler{display:none!important}
+.w-status{padding-right:330px}
+.w-zoombox{position:absolute;right:8px;bottom:0;height:26px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);z-index:2}
+.w-zoombox .w-pageof{margin-right:10px;white-space:nowrap;font-weight:600}
+.w-zoombox input[type=range]{width:120px;padding:0;border:0;background:none;box-shadow:none}
+.w-zb,.w-zpct{border:0;background:none;color:inherit;border-radius:6px;padding:1px 6px;font-size:13px;line-height:1.2}
+.w-zpct{font-size:12px;min-width:44px;text-align:right}
+.w-zb:hover,.w-zpct:hover{background:var(--accent-soft);color:var(--text)}
+#writer.focus .w-zoombox,#writer.viewing .w-zoombox{display:none!important}
+
+/* ---------- Design: room for the page ---------- */
+.strip-nav{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.strip-bar .sbtn.nav{min-width:26px;padding-left:6px;padding-right:6px;font-size:15px;line-height:1}
+#strip{container:strip/inline-size}
+@container strip (max-width:760px){.strip-bar .sl{display:none}}
+#rail,#panel,#inspector{overflow-x:hidden}
+/* the rail keeps every name on show: it tightens as the window gets shorter instead of scrolling */
+@media (max-height:960px){#rail{padding:3px 0;gap:0}#rail button{padding:3px 0 2px;gap:1px;font-size:9.5px}#rail button svg{width:20px;height:20px}}
+@media (max-height:800px){#rail button{padding:2px 0 1px;gap:0;font-size:9px;line-height:1.1}#rail button svg{width:18px;height:18px}}
+/* the right-hand panel folds away */
+#app.insp-closed #inspector{display:none}
+#app.insp-closed #stage,#app.insp-closed #strip{grid-column-end:-1}
+#inspToggle{position:absolute;right:8px;top:8px;z-index:3;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow);opacity:.85}
+#inspToggle:hover{opacity:1;border-color:var(--accent)}
+:root.station #inspToggle{background:var(--st-gel);border:1px solid var(--st-rim);box-shadow:var(--st-shine),0 3px 10px rgba(4,20,56,.3)}
+#top .brand{cursor:pointer}
+.home-try{align-self:center;font-size:12.5px;color:var(--muted);margin-right:2px}
+:root.station .home-try{color:#b9d6f0}
+
+/* ---------- Write: the ribbon ---------- */
+/* The buttons run on from the tabs along the same row and wrap under them, so a wide window needs two rows
+   where it used to need three. Undo and Redo are the top bar's; the ribbon shows its own pair only when the
+   top bar has run out of room for them. */
+.w-ribbon{flex-wrap:wrap;gap:6px 8px;align-items:center}
+.w-bar{display:contents}
+.w-tabs,.w-view{align-self:center}
+#writer.viewing .w-bar>*{opacity:.35}
+#top:not(.t5)~#writer .wg-undo{display:none}
+/* the page area scrolls sideways inside itself when the window is narrower than the paper; it no longer
+   pushes the whole window (and the top bar's last buttons) off the right-hand edge */
+#writer,.w-main{min-width:0}
+/* A narrower window: the side list gives way first, so the ends of the lines stay in view. The app's own window
+   stops at 980; only somebody who joined from a browser can go below that. */
+@media (max-width:1100px){.w-side{width:220px}.w-wrap{padding-left:14px;padding-right:14px}}
+@media (max-width:820px){
+  /* the list moves under the page, and the ribbon becomes one row per kind that slides sideways */
+  .w-main{flex-direction:column}
+  .w-side{width:auto;flex:none;height:28%;min-height:120px;border-left:0;border-top:1px solid var(--line)}
+  :root.station .w-side,:root.rock .w-side{border-left:0}
+  .w-wrap{padding:14px 10px 40px}
+  .w-ribbon{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+  .w-ribbon>*,.w-bar>*{flex:none}
+  .w-ribbon button{white-space:nowrap}
+  .w-status{white-space:nowrap;overflow:hidden;padding-right:230px}
+  .w-status>*{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .w-zoombox input[type=range]{display:none}
+}
+@media (max-width:480px){
+  /* a phone: the top bar keeps what matters there */
+  #app.write-mode #top .brand,#app.write-mode #saveBtn{display:none}
+  #app.write-mode #title{min-width:40px;flex:1 1 40px}
+  #app.write-mode #top .btn{padding-left:8px;padding-right:8px}
+  .w-status{padding-right:200px}
+}
+/* whole words in dialogs ("Width", "Height") get the room they need */
+.modal .grid2 .row>label{width:auto;min-width:22px;white-space:nowrap}
+/* Slides, Arrange and Make work on a design: while a document is in front they would act on the design hidden
+   behind it, so they step aside (the ribbon holds the document's own tools) */
+#app.write-mode #menus button[data-menu=Slides],#app.write-mode #menus button[data-menu=Arrange],#app.write-mode #menus button[data-menu=Make]{display:none}
+
+/* ---------- Design: the tool strip ---------- */
+/* Every tool says its name the moment the pointer is over it (a label beside the strip, not a slow tooltip),
+   and in a short window the strip folds into two columns instead of hiding tools below its edge. */
+#toolbar{overflow:visible;max-height:none}
+#toolbar .tool{position:relative}
+#toolbar .tool:hover::after,#toolbar .tool:focus-visible::after{content:attr(aria-label);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--chrome);color:var(--chrome-text);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:600 12px/1.3 "Avenir Next","Segoe UI","Noto Sans",sans-serif;letter-spacing:0;box-shadow:var(--shadow);pointer-events:none;z-index:6}
+:root.station #toolbar .tool:hover::after,:root.station #toolbar .tool:focus-visible::after{background:var(--st-gel);border:1px solid var(--st-rim);border-radius:999px;box-shadow:var(--st-shine),0 4px 12px rgba(4,20,56,.3);text-shadow:none;color:var(--chrome-text)}
+@media (max-height:880px){
+  #toolbar{display:grid;grid-template-columns:34px 34px;gap:2px;align-items:center;justify-items:center}
+  #toolbar .tsep{grid-column:1/-1;width:auto;justify-self:stretch;margin:3px 6px}
+}
+
+/* the note beside Save shows whole or (when the top bar tightens, step t3) not at all: never a one-letter stub */
+#saveState{flex:0 0 auto}
+
+/* a colour, font or menu pop-up is always the newest thing opened: it sits over a dialog, not behind it */
+.pop{z-index:70}
+
+/* right-hand panel: a choice with more options than fit on one line fills its lines evenly, instead of leaving
+   one short button alone on a second line */
+#inspector .row .ctl>.seg,#inspector .row .fill-ed>.seg{display:flex;flex:1 1 0;min-width:0}
+#inspector .row .ctl>.seg button,#inspector .row .fill-ed>.seg button{flex:1 1 auto}
+/* a slider keeps inside its row (it used to push its number off the edge of a narrow panel) */
+.slider{min-width:0}
+
+/* Making a slideshow video: the moving preview never pushes Cancel off the window (a tall page made it 1,300 px high) */
+.rec .modal{display:flex;flex-direction:column;max-height:92vh}
+.rec .rec-canvas{width:auto;height:auto;max-width:100%;max-height:min(52vh,calc(100vh - 290px));margin:0 auto;flex:0 1 auto;min-height:0}
+.rec .modal-actions{flex:0 0 auto}
+
+/* the right-hand panel: a label beside a half-width box is never cut ("Weight" read "Weig") */
+#inspector .grid2 .row>label{width:auto;min-width:22px;flex:0 0 auto;white-space:nowrap}
+#inspector .grid2 .row{gap:6px}
+#inspector .grid2 .row .ctl{min-width:0}
+#inspector .grid2 .row .ctl>*{min-width:0}
+
+/* font pairs: a long name takes a second line instead of being cut */
+.pair span{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:break-word}
+.pair{overflow:visible;min-width:0;padding:10px 6px}
+
+/* working on one document together: other people's places, the question "may they come in?", and the guest's first screen */
+#shareBtn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.share-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+#stage>.share-layer{overflow:hidden}
+.share-layer>*{position:absolute}
+.share-sel{opacity:.24;border-radius:2px}
+.share-caret{width:2px;border-radius:1px}
+.share-box{border:2px solid;border-radius:3px;box-sizing:border-box}
+.share-dot{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
+.share-flag{color:#fff;font:700 11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:2px 6px;border-radius:4px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.share-flag.on-text{transform:translateY(-100%);border-bottom-left-radius:0}
+#shareCards{position:fixed;top:64px;right:20px;z-index:120;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 40px))}
+.share-card{background:var(--panel);color:var(--text);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.share-card p{margin:0 0 10px;overflow-wrap:anywhere}
+.share-card-row{display:flex;flex-wrap:wrap;gap:8px}
+.share-people{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.share-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.share-row b{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-row small{color:var(--muted)}
+.share-chip{width:12px;height:12px;border-radius:50%;flex:none}
+.share-link{display:flex;align-items:center;gap:8px;margin:8px 0}
+.share-link input{flex:1;min-width:0}
+.share-link .btn,.share-link button{flex:none;height:36px;min-height:0;padding-top:0;padding-bottom:0}
+.share-gate{position:fixed;inset:0;z-index:140;display:grid;place-items:center;background:var(--bg);padding:20px}
+.share-gate-box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:28px;width:min(420px,100%);box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.share-gate-box h1{margin:0 0 8px;font-size:22px}
+.share-gate-box p{margin:0 0 16px;line-height:1.5}
+.share-gate-box input{width:100%;box-sizing:border-box;margin:4px 0 14px;padding:9px 11px;font-size:15px}
+.share-gate-box .share-err{color:#b3261e;min-height:1.4em;margin:10px 0 0}
+:root.dark .share-gate-box .share-err{color:#ff9d92}
+:root.guest #homeBtn,:root.guest #tabs,:root.guest #modeSwitch{display:none}
+
+/* ---- comments in Write (wreview.js) ---- */
+#bellBtn[hidden],.cm-panel [hidden]{display:none}
+#bellBtn{border-color:#f5b400;box-shadow:inset 0 0 0 1px #f5b400}
+.cm-panel{margin-top:8px}
+.cm-row{border:1px solid var(--line);border-left:4px solid #f5b400;border-radius:6px;padding:8px 9px;margin:7px 0;background:var(--bg);cursor:pointer}
+.cm-row.on{border-color:var(--accent);border-left-color:var(--accent)}
+.cm-row.done{border-left-color:var(--line)}
+.cm-row.new{cursor:default}
+.cm-row blockquote{margin:0 0 6px;padding:0 0 0 7px;border-left:2px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+.cm-msg{margin:6px 0}
+.cm-msg+.cm-msg{padding-left:9px;border-left:1px solid var(--line)}
+.cm-by{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text)}
+.cm-by small,.cm-lost{color:var(--muted);font-size:11px}
+.cm-link{margin-left:auto;border:0;background:none;padding:0 2px;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer}
+.cm-text{font-size:12.5px;line-height:1.45;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.cm-call{color:var(--accent)}
+.cm-call.me{background:#ffe9a8;color:#4a3800;border-radius:3px;padding:0 2px}
+.cm-edit{position:relative}
+.cm-edit textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:12.5px;line-height:1.4;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text)}
+.cm-names{border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden;margin:2px 0}
+.cm-names button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);padding:5px 8px;font-size:12.5px;cursor:pointer}
+.cm-names button.on,.cm-names button:hover{background:var(--accent);color:var(--accent-ink,#fff)}
+.cm-done{margin-top:8px}
+::highlight(kc-draft){background-color:#ffd24d;color:#1a1a1a}
+/* page view shows the paper as it prints: no colour behind commented words */
+.pv-page mark.comment{background:none!important;border-bottom:0!important;color:inherit!important}
+
+/* Write: the list beside the page folded away, the find bar, the words used most */
+#writer.side-off .w-side{display:none}
+.w-side .seg .w-fold{flex:0 0 auto;padding-left:8px;padding-right:8px}
+.w-find{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.w-find input:not([type=checkbox]){width:170px;min-width:90px;flex:0 1 170px}
+.w-find-n{min-width:74px;font-size:12px;color:var(--muted)}
+.w-find button:disabled{opacity:.45}
+.w-find .w-find-x{margin-left:auto}
+::highlight(kc-find-now){background:#ff9a3c;color:#1a1200}
+.wordlist button{font:inherit;font-size:12px;padding:2px 8px;border-radius:10px}
+
+/* sections, line numbers and index words on the sheet */
+.w-ln{position:absolute;width:28px;text-align:right;font:400 10.5px Arial,sans-serif;color:#808080}
+.w-sheet .wbody .idx{border-bottom:1px dotted #7a8aa0}
+.outline .o-fold{display:inline-block;width:16px;margin-left:-4px;text-align:center;opacity:.65;cursor:pointer}
+.outline .o-fold:hover{opacity:1}
+.outline .o-no{opacity:.65}
+.outline button{touch-action:none}
+.outline .o-drag{opacity:.5}
+.outline .o-before{box-shadow:inset 0 2px 0 currentColor}
+.outline .o-after{box-shadow:inset 0 -2px 0 currentColor}
+/* all the words of a design in one list */
+.words-list{display:grid;gap:8px}
+.words-list h3{margin:10px 0 0;font-size:13px}
+.words-list textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;padding:8px 10px}
+
+/* suggested changes: whose they are shows in the colour, what they do in the line */
+ins.sg{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+del.sg{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.sg-hide del.sg{display:none}
+ins.sg.c0,del.sg.c0{color:#1b6e3c}ins.sg.c1,del.sg.c1{color:#a3341f}ins.sg.c2,del.sg.c2{color:#1f55a8}ins.sg.c3,del.sg.c3{color:#7a2f9b}ins.sg.c4,del.sg.c4{color:#8a5a00}ins.sg.c5,del.sg.c5{color:#00666e}
+.wbody [data-sp],.pv-page [data-sp]{box-shadow:-5px 0 0 -2px #1b6e3c}
+.wbody [data-sj],.pv-page [data-sj]{box-shadow:-5px 0 0 -2px #a3341f}
+.sg-row .sg-line{margin:4px 0;overflow-wrap:anywhere}
+.sg-row.c0{border-left:4px solid #1b6e3c}.sg-row.c1{border-left:4px solid #a3341f}.sg-row.c2{border-left:4px solid #1f55a8}.sg-row.c3{border-left:4px solid #7a2f9b}.sg-row.c4{border-left:4px solid #8a5a00}.sg-row.c5{border-left:4px solid #00666e}
+
+/* working together: the small bar, chat, notices, held parts, square code, list of changes */
+#shareBar{position:fixed;right:16px;bottom:44px;z-index:50;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:6px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#shareBar .btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.share-count{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#b3261e;color:#fff;font-size:12px;line-height:18px;text-align:center}
+.share-chat{position:fixed;right:16px;bottom:96px;z-index:51;width:min(320px,calc(100vw - 32px));height:min(400px,calc(100vh - 180px));display:flex;flex-direction:column;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.share-chat-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.share-chat-list{flex:1;min-height:0;overflow-y:auto;padding:10px 12px}
+.share-chat form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.share-chat form input{flex:1;min-width:0}
+.share-say{margin-bottom:10px}.share-say small{color:var(--muted)}.share-say p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+#sharePills{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:52;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:calc(100vw - 32px)}
+.share-pill{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.share-hold{border:2px dashed;border-radius:6px;pointer-events:none;box-sizing:border-box}
+.share-square{display:flex;gap:14px;align-items:center;margin:12px 0}
+.share-qr{width:150px;height:150px;flex:none;border-radius:8px}
+.share-log{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto}
+.share-log-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.share-log-row:hover,.share-log-row:focus-visible{border-color:var(--accent)}
+.share-log-row.new{border-left:4px solid var(--accent)}
+.share-log-row small{color:var(--muted)}.share-log-t{flex-basis:100%;overflow-wrap:anywhere}
+html.share-nosave #saveBtn,html.share-nosave #saveState,html.share-nosave #exportBtn{display:none}
+@media (max-width:700px){#sharePills{bottom:150px}}
+@media print{#shareBar,#sharePills,.share-chat{display:none}}
+/* the end of the side panel stays reachable above the sharing bar */
+body:has(#shareBar) #inspector::after{content:'';display:block;height:84px}
