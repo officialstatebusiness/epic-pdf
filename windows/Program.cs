@@ -77,6 +77,7 @@ sealed class MainForm : Form
         try
         {
             var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EpicPDF");
+            scriptRun = Headless;
             if (Headless)
             {
                 // nobody sees the window, and nothing of the owner's saved designs or settings is read or changed
@@ -90,8 +91,17 @@ sealed class MainForm : Form
             env = await CoreWebView2Environment.CreateAsync(null, data, opts);
             await web.EnsureCoreWebView2Async(env);
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is not WebView2RuntimeNotFoundException)
         {
+            if (Headless) { FinishScript(2, "SCRIPT FAILED: the editor could not start: " + ex.Message); return; }
+            MessageBox.Show("EPIC PDF could not start its editor.\n\n" + ex.Message + "\n\nClose every EPIC PDF window and open it again. If that does not help, restart the PC.",
+                "EPIC PDF", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
+            return;
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            if (Headless) { FinishScript(2, "SCRIPT FAILED: the WebView2 Runtime is not installed"); return; }
             MessageBox.Show("EPIC PDF needs the WebView2 Runtime (already on most Windows 10/11 PCs).\n\nGet it free from the Windows download site by searching \"WebView2 Runtime\", then open EPIC PDF again.",
                 "EPIC PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
             Close();
@@ -154,11 +164,15 @@ sealed class MainForm : Form
         var id = msg["id"]?.GetValue<int>() ?? 0;
         var cmd = msg["cmd"]?.GetValue<string>() ?? "";
         var a = msg["args"]?.AsObject() ?? new JsonObject();
+        lastHeard = DateTime.UtcNow;
         if (cmd == "scriptDone") { ScriptDone(a); return; }
+        if (cmd == "quitAnswer") { if (Num(a, "ask", 0) == quitAsk) quitAnswer?.TrySetResult(a); return; }
         JsonObject reply;
+        callsRunning++;
         try { reply = new JsonObject { ["id"] = id, ["ok"] = true, ["data"] = await RunCommand(cmd, a) }; }
         catch (Exception ex) { reply = new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = ex.Message }; }
-        web.CoreWebView2.PostWebMessageAsJson(reply.ToJsonString());
+        finally { callsRunning--; lastHeard = DateTime.UtcNow; }
+        try { web.CoreWebView2?.PostWebMessageAsJson(reply.ToJsonString()); } catch (Exception) when (IsDisposed || Disposing) { }
     }
 
     // ---- script mode ----
@@ -248,9 +262,13 @@ sealed class MainForm : Form
         await RunScriptText(await File.ReadAllTextAsync(dlg.FileName), Path.GetFileName(dlg.FileName), true);
     }
 
-    // ---- full screen: borderless and covering the monitor, then back exactly as before ----
-    // Closing the window: the editor is asked first, so unsaved work is never dropped silently.
-    bool quitChecked, quitAsking;
+    // Closing the window. Inside a tool (spreadsheet, video, photo editor) the close button goes back to Home, as on
+    // the Mac. Otherwise the editor is asked first, so unsaved work is never dropped silently. It may be busy with a
+    // big save: the window waits as long as the page shows signs of life (QuitWait.cs).
+    bool quitChecked, quitAsking, edited;
+    int callsRunning, quitAsk;
+    DateTime lastHeard = DateTime.UtcNow;
+    TaskCompletionSource<JsonObject> quitAnswer;
     protected override async void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
@@ -258,34 +276,54 @@ sealed class MainForm : Form
         e.Cancel = true;
         if (quitAsking) return;
         quitAsking = true;
-        string state = "ok", title = "this design";
-        try
-        {
-            // ExecuteScriptAsync does not wait for promises: the editor leaves its answer in a variable instead
-            var json = await web.CoreWebView2.ExecuteScriptAsync("(window.EpicBeforeQuit ? (window.__quit = null, window.EpicBeforeQuit().then(r => window.__quit = JSON.stringify(r)), 1) : 0)");
-            if (json == "1")
-            {
-                for (int i = 0; i < 60; i++)
-                {
-                    await Task.Delay(50);
-                    var r = await web.CoreWebView2.ExecuteScriptAsync("window.__quit");
-                    if (r != "null" && !string.IsNullOrEmpty(r))
-                    {
-                        var o = JsonNode.Parse(JsonSerializer.Deserialize<string>(r))?.AsObject();
-                        if (o != null) { state = Str(o, "state") ?? "ok"; title = Str(o, "title") ?? title; }
-                        break;
-                    }
-                }
-            }
-        }
-        catch { }
-        quitAsking = false;
+        JsonObject o;
+        try { o = await AskPage(e.CloseReason == CloseReason.UserClosing); }
+        catch { o = new JsonObject { ["state"] = edited ? "unsaved" : "ok" }; }
+        finally { quitAsking = false; }
+        var state = Str(o, "state") ?? "ok"; var title = Str(o, "title") ?? "this design";
+        if (state == "stay") return;
         if (state != "unsaved") { quitChecked = true; Close(); return; }
         var ans = MessageBox.Show(this, $"Save “{title}” before closing?\n\nIt has changes that aren't saved to a file. (If you don't save, EPIC PDF still keeps a safety copy and reopens it next time.)", "EPIC PDF", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         if (ans == DialogResult.No) { quitChecked = true; Close(); }
         else if (ans == DialogResult.Yes) await web.CoreWebView2.ExecuteScriptAsync("EpicCommand('saveThenQuit')");
     }
 
+    // The page posts its answer when it has one: {state: ok | unsaved | stay, title}.
+    async Task<JsonObject> AskPage(bool closeButton)
+    {
+        quitAnswer = new TaskCompletionSource<JsonObject>();
+        var answer = quitAnswer.Task;
+        quitAsk++;
+        var since = DateTime.UtcNow;
+        // not awaited: a stuck page would never come back from it
+        _ = web.CoreWebView2.ExecuteScriptAsync("(() => { const say = (r) => window.chrome.webview.postMessage({ id: 0, cmd: 'quitAnswer', args: Object.assign({ ask: " + quitAsk + " }, r) }); " +
+            (closeButton ? "if (window.EpicWindowClose && window.EpicWindowClose()) return say({ state: 'stay' }); " : "") +
+            "if (!window.EpicBeforeQuit) return say({ state: 'ok' }); window.EpicBeforeQuit().then(say, () => say({ state: '" + (edited ? "unsaved" : "ok") + "' })); })()");
+        while (true)
+        {
+            if (await Task.WhenAny(answer, Task.Delay(250)) == answer) return await answer;
+            var heard = lastHeard > since ? lastHeard : since;
+            switch (QuitWait.Next(callsRunning, DateTime.UtcNow - heard, edited))
+            {
+                case QuitWait.Step.MoveOn: return new JsonObject { ["state"] = "ok" };
+                case QuitWait.Step.Ask:
+                    var keep = new TaskDialogButton("Keep Waiting"); var go = new TaskDialogButton("Quit Anyway");
+                    var pressed = TaskDialog.ShowDialog(this, new TaskDialogPage
+                    {
+                        Caption = "EPIC PDF", Heading = "“" + Text + "” is not answering", Icon = TaskDialogIcon.Warning, AllowCancel = true,
+                        Text = "It has changes that aren't saved to a file, and it may still be working on them. EPIC PDF keeps its last safety copy either way.",
+                        Buttons = { keep, go, TaskDialogButton.Cancel }, DefaultButton = keep,
+                    });
+                    if (answer.IsCompleted) return await answer;         // the page answered meanwhile
+                    if (pressed == go) return new JsonObject { ["state"] = "ok" };
+                    if (pressed != keep) return new JsonObject { ["state"] = "stay" };
+                    since = DateTime.UtcNow;
+                    break;
+            }
+        }
+    }
+
+    // ---- full screen: borderless and covering the monitor, then back exactly as before ----
     bool fullScreen; FormWindowState prevState; FormBorderStyle prevBorder; Rectangle prevBounds;
     void SetFullScreen(bool on)
     {
@@ -313,8 +351,16 @@ sealed class MainForm : Form
 
     string AskSave(string name, string dir = null)
     {
+        if (Headless)
+        {
+            // a script run has nobody to ask: it goes to the script's own output folder
+            Directory.CreateDirectory(ScriptOut);
+            var to = Path.Combine(ScriptOut, Path.GetFileName(name));
+            Chose(new[] { to });
+            return to;
+        }
         var ext = Path.GetExtension(name).TrimStart('.');
-        using var dlg = new SaveFileDialog { FileName = name, Filter = $"{ext.ToUpperInvariant()} file|*.{ext}|All files|*.*", OverwritePrompt = true };
+        using var dlg = new SaveFileDialog { FileName = name, Filter = (ext.Length > 0 ? $"{ext.ToUpperInvariant()} file|*.{ext}|" : "") + "All files|*.*", OverwritePrompt = true };
         if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) dlg.InitialDirectory = dir;
         if (dlg.ShowDialog(this) != DialogResult.OK) return null;
         Chose(new[] { dlg.FileName });
@@ -327,15 +373,18 @@ sealed class MainForm : Form
     static readonly string AppFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EPIC PDF");
     static readonly string ChosenList = Path.Combine(AppFolder, "chosen-files.txt");
     static List<string> chosen;
+    static bool scriptRun;
     static List<string> Chosen()
     {
         if (chosen != null) return chosen;
+        if (scriptRun) return chosen = new List<string>();       // a script run neither reads nor changes the person's list
         try { chosen = File.ReadAllLines(ChosenList).Where(l => l.Length > 0).ToList(); } catch { chosen = new List<string>(); }
         return chosen;
     }
     static void Chose(IEnumerable<string> paths)
     {
         WriteGate.Remember(Chosen(), paths);
+        if (scriptRun) return;
         try { Directory.CreateDirectory(AppFolder); File.WriteAllLines(ChosenList, chosen); } catch { }
     }
     static string[] OwnFolders => new[] { EpicFolder, AppFolder };
@@ -394,14 +443,14 @@ sealed class MainForm : Form
                 else if (!WriteGate.MayWrite(path, Chosen(), OwnFolders))
                     path = AskSave(Path.GetFileName(path), Path.IsPathFullyQualified(path) ? Path.GetDirectoryName(path) : null);
                 if (path == null) throw new Exception("cancelled");
-                await System.Threading.Tasks.Task.Run(() => File.WriteAllBytes(path, text != null ? new System.Text.UTF8Encoding(false).GetBytes(text) : Convert.FromBase64String(b64)));
+                await System.Threading.Tasks.Task.Run(() => SafeFile.Write(path, text != null ? new System.Text.UTF8Encoding(false).GetBytes(text) : Convert.FromBase64String(b64)));
                 return path;
             }
             case "log":
             {
                 // the speed log: timings and counts only. %LOCALAPPDATA%\EPIC PDF\speed.log, kept under half a megabyte
                 var line = Str(a, "line");
-                if (string.IsNullOrEmpty(line)) return null;
+                if (string.IsNullOrEmpty(line) || Headless) return null;
                 _ = System.Threading.Tasks.Task.Run(() =>
                 {
                     try
@@ -429,7 +478,7 @@ sealed class MainForm : Form
                 if (!WriteGate.MayFill(dir, OwnFolders))
                 {
                     var picked = AskSave(name, dir) ?? throw new Exception("cancelled");
-                    await File.WriteAllBytesAsync(picked, bytes);
+                    await Task.Run(() => SafeFile.Write(picked, bytes));
                     return new JsonObject { ["path"] = picked };
                 }
                 Directory.CreateDirectory(dir);
@@ -440,11 +489,12 @@ sealed class MainForm : Form
                     if (mode == "ask") return new JsonObject { ["exists"] = true, ["path"] = dest };
                     if (mode == "both") dest = FreeName(dest);
                 }
-                await File.WriteAllBytesAsync(dest, bytes);
+                await Task.Run(() => SafeFile.Write(dest, bytes));
                 return new JsonObject { ["path"] = dest };
             }
             case "openFiles":
             {
+                if (Headless) throw new Exception("A script run has nobody to choose a file. Read one with epic.read(path) instead.");
                 using var dlg = new OpenFileDialog { Multiselect = true, Filter = "All files|*.*" };
                 var start = Str(a, "dir");
                 if (!string.IsNullOrEmpty(start) && Directory.Exists(start)) dlg.InitialDirectory = start;
@@ -466,6 +516,7 @@ sealed class MainForm : Form
             case "openLink":   // a link in a document, opened in the person's own web browser or mail app
             {
                 if (!Uri.TryCreate(Str(a, "url"), UriKind.Absolute, out var link) || (link.Scheme != "http" && link.Scheme != "https" && link.Scheme != "mailto")) throw new Exception("That is not a web or mail address");
+                if (Headless) return new JsonObject { ["opened"] = false, ["url"] = link.AbsoluteUri };
                 Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true });
                 return new JsonObject { ["opened"] = true };
             }
@@ -508,7 +559,7 @@ sealed class MainForm : Form
                     dest = AskSave(Path.GetFileName(dest), folder) ?? throw new Exception("cancelled");
                     if (string.Equals(Path.GetFullPath(dest), Path.GetFullPath(from), StringComparison.OrdinalIgnoreCase)) throw new Exception("The file could not be copied.");
                 }
-                try { await File.WriteAllBytesAsync(dest, await File.ReadAllBytesAsync(from)); } catch (Exception) { throw new Exception("The file could not be copied."); }
+                try { var copy = await File.ReadAllBytesAsync(from); await Task.Run(() => SafeFile.Write(dest, copy)); } catch (Exception) { throw new Exception("The file could not be copied."); }
                 Chose(new[] { dest });
                 return new JsonObject { ["path"] = dest, ["name"] = Path.GetFileName(dest) };
             }
@@ -525,15 +576,22 @@ sealed class MainForm : Form
                 return true;
             case "saveFiles":
             {
-                using var dlg = new FolderBrowserDialog { Description = "Choose a folder for the exported files", UseDescriptionForTitle = true };
-                if (dlg.ShowDialog(this) != DialogResult.OK) throw new Exception("cancelled");
+                var folder = ScriptOut;
+                if (Headless) Directory.CreateDirectory(folder);
+                else
+                {
+                    using var dlg = new FolderBrowserDialog { Description = "Choose a folder for the exported files", UseDescriptionForTitle = true };
+                    if (dlg.ShowDialog(this) != DialogResult.OK) throw new Exception("cancelled");
+                    folder = dlg.SelectedPath;
+                }
                 foreach (var f in a["files"]!.AsArray())
                 {
                     var o = f!.AsObject();
-                    await File.WriteAllBytesAsync(Path.Combine(dlg.SelectedPath, Path.GetFileName(Str(o, "name"))), Convert.FromBase64String(Str(o, "b64")));
+                    var to = Path.Combine(folder, Path.GetFileName(Str(o, "name"))); var data = Convert.FromBase64String(Str(o, "b64"));
+                    await Task.Run(() => SafeFile.Write(to, data));
                 }
-                Process.Start(new ProcessStartInfo(dlg.SelectedPath) { UseShellExecute = true });
-                return dlg.SelectedPath;
+                if (!Headless) Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+                return folder;
             }
             case "pdfImport":
                 return await ReadPdf(Convert.FromBase64String(Str(a, "b64")), Num(a, "scale", 2));
@@ -541,7 +599,7 @@ sealed class MainForm : Form
             {
                 var path = AskSave(Str(a, "name") ?? "Design.pdf") ?? throw new Exception("cancelled");
                 var first = a["pages"]?.AsArray().FirstOrDefault()?.AsObject() ?? new JsonObject();
-                await HtmlToPdf(Str(a, "html"), path, Num(first, "w", 816), Num(first, "h", 1056), 0);
+                await HtmlToPdf(Str(a, "html"), path, Num(first, "w", 816), Num(first, "h", 1056), 0, mixed: Mixed(a));
                 return path;
             }
             case "htmlToPdf":
@@ -565,8 +623,10 @@ sealed class MainForm : Form
             {
                 // Make a PDF and hand it to the PC's PDF viewer, which has the full print dialog.
                 var first = a["pages"]?.AsArray().FirstOrDefault()?.AsObject() ?? new JsonObject();
-                var tmp = Path.Combine(Path.GetTempPath(), $"EPIC print {DateTime.Now:HHmmss}.pdf");
-                await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), Num(a, "margin", 0), Num(a, "left", Num(a, "margin", 0)), Num(a, "right", Num(a, "margin", 0)));
+                if (Headless) Directory.CreateDirectory(ScriptOut);
+                var tmp = Headless ? Path.Combine(ScriptOut, "print.pdf") : Path.Combine(Path.GetTempPath(), $"EPIC print {DateTime.Now:HHmmss}.pdf");
+                await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), Num(a, "margin", 0), Num(a, "left", Num(a, "margin", 0)), Num(a, "right", Num(a, "margin", 0)), Mixed(a));
+                if (Headless) return true;
                 Process.Start(new ProcessStartInfo(tmp) { UseShellExecute = true });
                 return true;
             }
@@ -576,7 +636,7 @@ sealed class MainForm : Form
                 var tmp = Path.Combine(Path.GetTempPath(), "epic-" + Guid.NewGuid().ToString("N") + ".pdf");
                 try
                 {
-                    await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), 0);
+                    await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), 0, mixed: Mixed(a));
                     return Convert.ToBase64String(await File.ReadAllBytesAsync(tmp));
                 }
                 finally { try { File.Delete(tmp); } catch { } }
@@ -655,6 +715,9 @@ sealed class MainForm : Form
                 return null;
             case "title":
                 Text = Str(a, "title") ?? "EPIC PDF";
+                edited = a["edited"] is JsonValue ed && ed.TryGetValue<bool>(out var isEdited) && isEdited;
+                return null;
+            case "alive":      // the editor says it is still working on something long (see AskPage)
                 return null;
             case "look":
             {
@@ -666,6 +729,9 @@ sealed class MainForm : Form
                     BackColor = Color.FromArgb(ch(0), ch(1), ch(2));
                     try { web.DefaultBackgroundColor = BackColor; } catch { }
                 }
+                // the title bar goes dark with a dark editor (Windows 10 2004 and later; older ones just say no)
+                int dark = a["dark"] is JsonValue dv && dv.TryGetValue<bool>(out var isDark) && isDark ? 1 : 0;
+                try { DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int)); } catch { }
                 return null;
             }
             case "systemDark":
@@ -676,9 +742,28 @@ sealed class MainForm : Form
             }
             case "ready":
                 return null;   // the Mac window waits for this before it shows the editor; nothing to do here
+            // what only the Mac app can do: said plainly (the editor has its own way round, or shows these words)
+            case "cutout":
+                throw new Exception("Windows has no built-in tool for cutting out the subject of a picture.");
+            case "convertDoc":
+                throw new Exception("This kind of document opens in the Mac app only. Save it as .docx first, then open that.");
+            case "shareStart": case "shareSend": case "shareAdmit": case "shareKick": case "shareStop":
+                throw new Exception("Sharing is started from the Mac app. Other people need only a web browser.");
+            case "newWindowId": case "openWindow": case "windows": case "showFile": case "gatherWindows": case "spreadOthers": case "closeSpare":
+                throw new Exception("The Windows app has one window.");
             default:
                 throw new Exception("Unknown command " + cmd);
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    /// Pages of different sizes in one document.
+    static bool Mixed(JsonObject a)
+    {
+        var sizes = (a["pages"] as JsonArray)?.OfType<JsonObject>().Select(p => (Num(p, "w", 0), Num(p, "h", 0))).Distinct().Count() ?? 0;
+        return sizes > 1;
     }
 
     // ---- text recognition (Windows.Media.Ocr, on this PC) ----
@@ -712,7 +797,9 @@ sealed class MainForm : Form
         using var input = new InMemoryRandomAccessStream();
         using (var w = new DataWriter(input)) { w.WriteBytes(bytes); await w.StoreAsync(); w.DetachStream(); }
         input.Seek(0);
-        var pdf = await PdfDocument.LoadFromStreamAsync(input);
+        PdfDocument pdf;
+        try { pdf = await PdfDocument.LoadFromStreamAsync(input); }
+        catch (Exception ex) { throw new Exception((ex.HResult & 0xFFFF) == 1323 ? "That PDF is password-protected." : "That PDF couldn't be read."); }   // 1323: wrong password
         var pages = new JsonArray();
         for (uint i = 0; i < pdf.PageCount; i++)
         {
@@ -740,7 +827,7 @@ sealed class MainForm : Form
     }
 
     // ---- HTML → PDF with a hidden WebView2 ----
-    async Task HtmlToPdf(string html, string path, double wPx, double hPx, double marginPx, double? leftPx = null, double? rightPx = null)
+    async Task HtmlToPdf(string html, string path, double wPx, double hPx, double marginPx, double? leftPx = null, double? rightPx = null, bool mixed = false)
     {
         var tmp = Path.Combine(Path.GetTempPath(), "epic-print-" + Guid.NewGuid().ToString("N") + ".html");
         await File.WriteAllTextAsync(tmp, html);
@@ -754,6 +841,13 @@ sealed class MainForm : Form
             await done.Task;
             await ctl.CoreWebView2.ExecuteScriptAsync("document.fonts.ready");
             await Task.Delay(400);
+            if (mixed)
+            {
+                // the plain call gives every page one size; this one takes each page's own (named in its print rules)
+                var got = await ctl.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.printToPDF", "{\"printBackground\":true,\"preferCSSPageSize\":true,\"marginTop\":0,\"marginBottom\":0,\"marginLeft\":0,\"marginRight\":0}");
+                await File.WriteAllBytesAsync(path, Convert.FromBase64String(JsonNode.Parse(got)?["data"]?.GetValue<string>() ?? throw new Exception("Couldn't make the PDF.")));
+                return;
+            }
             var s = env.CreatePrintSettings();
             s.PageWidth = wPx / 96.0; s.PageHeight = hPx / 96.0;
             s.MarginTop = s.MarginBottom = marginPx / 96.0;

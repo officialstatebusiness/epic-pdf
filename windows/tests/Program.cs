@@ -46,7 +46,29 @@ Directory.CreateSymbolicLink(Path.Combine(own[0], "c"), P("Work"));
 Directory.CreateSymbolicLink(Path.Combine(own[0], "b"), Path.Combine(own[0], "c", "mid"));
 Directory.CreateSymbolicLink(Path.Combine(own[0], "a"), Path.Combine(own[0], "b", "deep"));
 Need(!WriteGate.MayWrite(Path.Combine(own[0], "a", "x.epic"), chosen, own), "links leading on through more links out of the own folder");
+
+// saving: whole files only, nothing left beside them, a link stays a link
+var wd = P("Work", "save"); Directory.CreateDirectory(wd);
+var doc = Path.Combine(wd, "a.epic");
+SafeFile.Write(doc, new byte[] { 1, 2, 3 });
+Need(File.ReadAllBytes(doc).SequenceEqual(new byte[] { 1, 2, 3 }), "a new file is written");
+SafeFile.Write(doc, new byte[] { 9 });
+Need(File.ReadAllBytes(doc).SequenceEqual(new byte[] { 9 }), "a shorter save takes the whole place of the old one");
+File.CreateSymbolicLink(Path.Combine(wd, "link.epic"), doc);
+SafeFile.Write(Path.Combine(wd, "link.epic"), new byte[] { 7, 7 });
+Need(new FileInfo(Path.Combine(wd, "link.epic")).LinkTarget != null && File.ReadAllBytes(doc).SequenceEqual(new byte[] { 7, 7 }), "saving through a link writes the file it leads to");
+var stopped = false; try { SafeFile.Write(Path.Combine(wd, "no-such-folder", "x"), new byte[] { 1 }); } catch (IOException) { stopped = true; }
+Need(stopped, "a folder that is not there is an error");
+stopped = false; try { SafeFile.Write(wd, new byte[] { 1 }); } catch (IOException) { stopped = true; }
+Need(stopped && Directory.Exists(wd), "a folder is never replaced by a file");
+Need(Directory.GetFiles(wd).Length == 2, "no half-written files are left behind");
 try { Directory.Delete(root, true); } catch { }
+
+// closing the window: waiting for the editor's answer
+Need(QuitWait.Next(1, TimeSpan.FromMinutes(5), true) == QuitWait.Step.Wait, "a save being written is waited for, however long");
+Need(QuitWait.Next(0, TimeSpan.FromSeconds(7.9), true) == QuitWait.Step.Wait, "a page heard from lately is waited for");
+Need(QuitWait.Next(0, TimeSpan.FromSeconds(8), false) == QuitWait.Step.MoveOn, "a silent page with nothing unsaved is let go");
+Need(QuitWait.Next(0, TimeSpan.FromSeconds(8), true) == QuitWait.Step.Ask, "a silent page with unsaved work: the person decides");
 
 // remembering: newest last, no doubles, at most 2000
 var many = WriteGate.Remember(new List<string>(), Enumerable.Range(0, 2100).Select(i => P("f" + i)));
