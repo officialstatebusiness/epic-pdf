@@ -104,15 +104,29 @@ jobs:
           Expand-Archive build\EpicPDF-Windows.zip "$env:RUNNER_TEMP\app"
           $other = "$env:RUNNER_TEMP\Other.epic"
           Set-Content -NoNewline $other 'mine'
+          # a second file the app is never told about: if only the first one goes, the app did it
+          $control = "$env:RUNNER_TEMP\Control.epic"
+          Set-Content -NoNewline $control 'mine'
+          "before the app: other $(Test-Path $other), control $(Test-Path $control)"
           $p = Start-Process "$env:RUNNER_TEMP\app\EpicPDF.exe" -PassThru -RedirectStandardOutput proof\checks.txt -ArgumentList `
             '--script', 'tests\shell\ci.js', '--out', 'proof\files', 'host=win', "`"bystander=$other`""
           $null = $p.Handle
-          $ended = $p.WaitForExit(240000)
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          $gone = @{}
+          while (-not ($ended = $p.WaitForExit(50)) -and $clock.ElapsedMilliseconds -lt 240000) {
+            foreach ($f in $other, $control) {
+              if (-not $gone[$f] -and -not (Test-Path $f)) { $gone[$f] = $true; "gone after $($clock.ElapsedMilliseconds) ms, app still running: $f" }
+            }
+          }
+          "app ended after $($clock.ElapsedMilliseconds) ms: other $(Test-Path $other), control $(Test-Path $control)"
+          Get-ChildItem $env:RUNNER_TEMP -Force | Format-Table Name, Length, LastWriteTime | Out-String
           Get-Content proof\checks.txt
           if (-not $ended) { $p.Kill(); throw 'still running after 4 minutes' }
           if ($p.ExitCode -ne 0) { throw "ended with $($p.ExitCode)" }
           if ((Get-Content -Raw $other) -ne 'mine') { throw 'a file nobody chose was written' }
+          if ((Get-Content -Raw $control) -ne 'mine') { throw 'a file the app was never told about was changed' }
       - name: Install it and open its window
+        if: ${{ !cancelled() }}
         timeout-minutes: 5
         run: |
           $s = Start-Process build\EPIC-PDF-Setup.exe -ArgumentList '/quiet' -PassThru
