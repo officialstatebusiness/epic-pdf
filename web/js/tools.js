@@ -112,7 +112,7 @@ CC.Tools = (() => {
     return (res || []).map((l) => ({ text: l.text, x: l.x * p.w, y: l.y * p.h, w: l.w * p.w, h: l.h * p.h, size: l.h * p.h * 0.8, conf: l.conf }));
   };
   T.ocrDialog = async () => {
-    if (!CC.Host.kind) return CC.toast('Text recognition uses the computer\'s own OCR, so it works in the desktop app (Mac or Windows).');
+    if (!CC.Host.kind) return CC.toast('Text recognition uses the computer\'s own OCR, so it works in the desktop app (Mac, Windows or Linux).');
     let which = 'all', mode = 'search';
     const body = el('div', {}, H().row('Pages', H().seg([['all', 'All pages'], ['sel', 'Selected'], ['cur', 'This page']], which, (v) => (which = v))),
       H().row('Make it', H().seg([['search', 'Searchable'], ['edit', 'Editable text']], mode, (v) => (mode = v))),

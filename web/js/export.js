@@ -63,8 +63,11 @@ CC.X = (() => {
     await CC.R.preload(doc);
     const faces = Object.entries(doc.fonts).map(([f, v]) => `@font-face{font-family:"${f}";src:url(${v.src});}`).join('');
     const maxW = Math.max(...pages.map((p) => p.w));
-    const body = pages.map((p) => `<div class="pg" style="width:${p.w}px;height:${p.h}px">${CC.R.pageSvg(p, doc)}</div>`).join('');
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${faces}html,body{margin:0;padding:0;background:#fff;width:${maxW}px}.pg{overflow:hidden;break-after:page;page-break-after:always}.pg svg{display:block}@page{margin:0;size:${pages[0].w}px ${pages[0].h}px}</style></head><body>${body}</body></html>`;
+    // Chromium takes one paper size per document unless each page names its own.
+    const mixed = CC.Host.kind === 'win' && pages.some((p) => p.w !== pages[0].w || p.h !== pages[0].h);
+    const named = mixed ? pages.map((p, i) => `@page pg${i}{margin:0;size:${p.w}px ${p.h}px}`).join('') : '';
+    const body = pages.map((p, i) => `<div class="pg" style="${mixed ? `page:pg${i};` : ''}width:${p.w}px;height:${p.h}px">${CC.R.pageSvg(p, doc)}</div>`).join('');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${faces}html,body{margin:0;padding:0;background:#fff;width:${maxW}px}.pg{overflow:hidden;break-after:page;page-break-after:always}.pg svg{display:block}@page{margin:0;size:${pages[0].w}px ${pages[0].h}px}${named}</style></head><body>${body}</body></html>`;
   };
 
   // ---------- slide decks (.pptx) ----------
@@ -212,7 +215,7 @@ CC.X = (() => {
 CC.X.pdfData = async (doc, pages, o = {}) => {
   const protect = !!(o.userPassword || o.ownerPassword);
   const extras = protect || (doc.bookmarks || []).length || (doc.attachments || []).length;
-  const flat = o.flat || o.pdfa || !CC.Host.kind || (CC.Host.kind === 'win' && extras) || (doc.attachments || []).length;
+  const flat = o.flat || o.pdfa || !CC.Host.kind || (CC.Host.kind !== 'mac' && extras) || (doc.attachments || []).length;
   if (!flat) {
     const html = await CC.X.vectorHtml(doc, pages);
     const outline = (doc.bookmarks || []).map((b) => ({ title: b.title, level: b.level || 0, page: pages.findIndex((p) => p.id === b.page) })).filter((b) => b.page >= 0);

@@ -7,11 +7,13 @@ const src = fs.readFileSync(path.join(__dirname, '../../web/js/host.js'), 'utf8'
 function load(kind) {
   const sent = [], timers = new Map(); let id = 0;
   const handler = { postMessage: (m) => { sent.push(m.cmd); return Promise.resolve({ data: null }); } };
-  const window = kind === 'mac' ? { webkit: { messageHandlers: { epic: handler } } } : {};
+  const window = kind === 'mac' ? { webkit: { messageHandlers: { epic: handler } } }
+    : kind === 'linux' ? { webkit: { messageHandlers: { epicLinux: { postMessage: (s) => handler.postMessage(JSON.parse(s)) } } } }
+    : kind === 'win' ? { chrome: { webview: { postMessage: handler.postMessage, addEventListener: () => {} } } } : {};
   const box = { window, CC: {}, Promise, Error, Map,
     setInterval: (f, ms) => { timers.set(++id, { f, ms }); return id; }, clearInterval: (i) => timers.delete(i) };
   vm.runInNewContext(src, box);
-  return { Host: box.CC.Host, sent, timers, tick: () => [...timers.values()].forEach((t) => t.f()) };
+  return { Host: box.CC.Host, window, sent, timers, tick: () => [...timers.values()].forEach((t) => t.f()) };
 }
 const later = () => new Promise((r) => setImmediate(r));
 
@@ -37,12 +39,27 @@ const later = () => new Promise((r) => setImmediate(r));
   m = load('mac'); m.Host.whileBusy(() => new Promise(() => {})); await later();
   assert.deepStrictEqual(m.sent, []);
 
-  // Windows and the browser: no messages at all; the work still runs and answers
-  for (const kind of ['win', null]) {
-    const w = load(kind);
-    assert.strictEqual(await w.Host.whileBusy(async () => 7), 7);
-    assert.strictEqual(w.timers.size, 0); assert.deepStrictEqual(w.sent, []);
+  // the browser: no messages at all; the work still runs and answers
+  const w = load(null);
+  assert.strictEqual(w.Host.kind, null);
+  assert.strictEqual(await w.Host.whileBusy(async () => 7), 7);
+  assert.strictEqual(w.timers.size, 0); assert.deepStrictEqual(w.sent, []);
+
+  // Windows and Linux say they are alive too, and stop when the work is done
+  for (const kind of ['win', 'linux']) {
+    const d = load(kind); let done;
+    assert.strictEqual(d.Host.kind, kind);
+    const a = d.Host.whileBusy(() => new Promise((r) => { done = r; })); await later();
+    assert.strictEqual(d.timers.size, 1); d.tick(); d.tick();
+    assert.deepStrictEqual(d.sent, ['alive', 'alive']);
+    done(7); assert.strictEqual(await a, 7); assert.strictEqual(d.timers.size, 0);
   }
+
+  // Linux: each call is answered by its number; an error comes back as an error
+  const x = load('linux'), one = x.Host.call('a'), two = x.Host.call('b');
+  x.window.EpicHostReply({ id: 2, ok: false, error: 'no' }); x.window.EpicHostReply({ id: 1, ok: true, data: 'yes' });
+  assert.strictEqual(await one, 'yes'); await assert.rejects(two, /no/);
+  assert.deepStrictEqual([load('mac').Host.stamps, load('win').Host.stamps, x.Host.stamps, w.Host.stamps], [true, false, true, false]);
 
   // ui.js answers "may I quit?" through it
   const ui = fs.readFileSync(path.join(__dirname, '../../web/js/ui.js'), 'utf8');

@@ -4,7 +4,8 @@
 //   Mac, no window:   "EPIC PDF.app/Contents/MacOS/EpicPDF" --script make.js [--out folder] [key=value ...]
 //   Mac, in the app:  File > Run Script…
 //   Windows:          EpicPDF.exe --script make.js [--out folder] [key=value ...]
-//   Either, in the app: the command list (Ctrl/⌘ K) > Run a script…
+//   Linux:            epicpdf --script make.js [--out folder] [key=value ...]
+//   Any, in the app:  the command list (Ctrl/⌘ K) > Run a script…
 //
 // A script is the body of an async function. It gets three names:
 //   epic  the helpers below      CC  the whole editor      args  the key=value pairs from the command line
@@ -13,8 +14,9 @@
 CC.Script = (() => {
   const S = {};
   const bridge = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.epicScript;
-  // Mac: its own message channel. Windows: one more desktop command.
-  const desk = () => !!bridge() || CC.Host.kind === 'win';
+  // Mac: its own message channel. Windows and Linux: one more desktop command.
+  const asCommand = () => CC.Host.kind === 'win' || CC.Host.kind === 'linux';
+  const desk = () => !!bridge() || asCommand();
   const call = async (cmd, a = {}) => {
     const b = bridge();
     if (b) {
@@ -22,7 +24,7 @@ CC.Script = (() => {
       if (r && r.error) throw new Error(r.error);
       return r ? r.data : null;
     }
-    if (CC.Host.kind === 'win') return CC.Host.call('script', Object.assign({ op: cmd }, a));
+    if (asCommand()) return CC.Host.call('script', Object.assign({ op: cmd }, a));
     throw new Error('Needs the desktop app');
   };
   const toBytes = async (d) => (typeof d === 'string' ? CC.utf8(d) : d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d);

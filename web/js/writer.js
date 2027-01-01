@@ -1653,7 +1653,7 @@ CC.W = (() => {
   const printableHTML = () => {
     const [pw, ph] = paperSize(), { m, r: padR } = pads(), padL = printLeft(), gut = pads().l - padL;
     // The header, footer and page number sit in the page margins. Where the print engine can do that itself it is
-    // asked to here (in a rule of its own, so an engine that cannot simply skips it); the Mac app adds them to the
+    // asked to here (in a rule of its own, so an engine that cannot simply skips it); the Mac and Linux apps add them to the
     // finished pages instead (see edges()).
     const q = (t) => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
     const edge = 'font:8.5pt Arial,sans-serif;color:#808080';
@@ -1665,9 +1665,9 @@ CC.W = (() => {
     if (doc.page.footer) marg['bottom-center'] = firstMarg['bottom-center'] = q(doc.page.footer);
     if (numCss) { marg[slot] = marg[slot] ? marg[slot] + ' "   " ' + numCss : numCss; if (n.skipFirst && !firstMarg[slot]) firstMarg[slot] = 'none'; }
     const rule = (o) => Object.entries(o).map(([k, v]) => `@${k}{content:${v};${edge}}`).join('');
-    const boxes = CC.Host.kind === 'mac' ? '' : rule(marg);
-    const firstBoxes = CC.Host.kind === 'mac' || !(numCss && n.skipFirst) ? '' : `@page:first{${rule(firstMarg)}}`;
-    const startCss = numCss && n.start !== 1 && CC.Host.kind !== 'mac' ? `html{counter-reset:page ${n.start - 1}}` : '';
+    const boxes = CC.Host.stamps ? '' : rule(marg);
+    const firstBoxes = CC.Host.stamps || !(numCss && n.skipFirst) ? '' : `@page:first{${rule(firstMarg)}}`;
+    const startCss = numCss && n.start !== 1 && !CC.Host.stamps ? `html{counter-reset:page ${n.start - 1}}` : '';
     // The Mac print engine lays a page of flowing text out a little narrow and then enlarges it (12-point text came
     // out at 12.8 points, and pages held fewer lines than the sheet shows). Giving the text its true column width
     // makes the engine keep everything at its real size, so the PDF matches the sheet and the sizes asked for.
@@ -1844,7 +1844,7 @@ CC.W = (() => {
       }
       if (kind === 'docx') return W.load(await W.readDocx(f));
       if (kind) {
-        if (CC.Host.kind !== 'mac') throw new Error(`Open "${f.name}" in the app that made it and save it as .docx, then upload that.`);
+        if (CC.Host.kind !== 'mac' && CC.Host.kind !== 'linux') throw new Error(`Open "${f.name}" in the app that made it and save it as .docx, then upload that.`);
         CC.UI.busy('Converting document…');
         try {
           const html = await CC.Host.call('convertDoc', { name: 'document.' + kind, b64: CC.bytesToB64(new Uint8Array(await f.arrayBuffer())) });
@@ -1863,7 +1863,7 @@ CC.W = (() => {
   };
   // PDF → an editable text document: lines become paragraphs, big text becomes headings
   W.fromPdf = async (file) => {
-    if (!CC.Host.kind) throw new Error('Opening PDFs needs the desktop app (Mac or Windows).');
+    if (!CC.Host.kind) throw new Error('Opening PDFs needs the desktop app (Mac, Windows or Linux).');
     CC.UI.busy('Reading PDF…');
     let res;
     try { res = await CC.Host.call('pdfImport', { b64: CC.bytesToB64(new Uint8Array(await file.arrayBuffer())), scale: 1 }); } finally { CC.UI.busy(null); }

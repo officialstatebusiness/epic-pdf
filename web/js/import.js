@@ -271,7 +271,7 @@ CC.I = (() => {
       return pages;
   };
   I.pdf = async (file, { editable = true, append = false, at = null } = {}) => {
-    if (!CC.Host.kind) { CC.toast('Opening PDFs needs the desktop app (Mac or Windows).'); return; }
+    if (!CC.Host.kind) { CC.toast('Opening PDFs needs the desktop app (Mac, Windows or Linux).'); return; }
     CC.UI.busy('Reading PDF…');
     try {
       if (append || at != null) {

@@ -713,7 +713,7 @@ CC.UI = (() => {
     el('p', { class: 'hint' }, 'Or drag files anywhere onto the window.'),
     el('h4', {}, 'Documents'),
     upCard('pdf', 'PDF', CC.Host.kind ? 'Edit text, mark up, sign, add pages' : 'Needs the desktop app', '.pdf,application/pdf'),
-    upCard('write', 'DOCX / text document', CC.Host.kind === 'mac' ? '.docx, .doc, .rtf, .odt — opens in Write' : '.docx — opens in Write', CC.Host.kind === 'mac' ? '.docx,.docm,.dotx,.dotm,.doc,.rtf,.odt' : '.docx,.docm,.dotx,.dotm'),
+    upCard('write', 'DOCX / text document', /^(mac|linux)$/.test(CC.Host.kind) ? '.docx, .doc, .rtf, .odt — opens in Write' : '.docx — opens in Write', /^(mac|linux)$/.test(CC.Host.kind) ? '.docx,.docm,.dotx,.dotm,.doc,.rtf,.odt' : '.docx,.docm,.dotx,.dotm'),
     upCard('templates', 'Slide deck', '.pptx — every slide becomes a page', '.pptx'),
     upCard('text', 'Text, Markdown or web page', '.txt, .md, .html — opens in Write', '.txt,.md,.markdown,.html,.htm'),
     upCard('video', 'Video or sound', 'MP4, MOV, WebM, MP3, M4A, WAV — plays right on your slides', CC.Media.ACCEPT),
@@ -1234,7 +1234,7 @@ CC.UI = (() => {
   };
 
   U.askPdf = async (file) => {
-    if (!CC.Host.kind) return CC.toast('Opening PDFs needs the desktop app (Mac or Windows).');
+    if (!CC.Host.kind) return CC.toast('Opening PDFs needs the desktop app (Mac, Windows or Linux).');
     let editable = true;
     const r = await modal(`Open "${file.name}"`, el('div', {},
       check('Make the text editable (recommended)', true, (v) => (editable = v)),
@@ -1294,7 +1294,7 @@ CC.UI = (() => {
           check('Allow printing', perm.print, (v) => (perm.print = v)), check('Allow copying text & pictures', perm.copy, (v) => (perm.copy = v)),
           check('Allow changes', perm.change, (v) => (perm.change = v)), check('Allow comments', perm.comment, (v) => (perm.comment = v)), check('Allow filling forms', perm.forms, (v) => (perm.forms = v)),
           el('p', { class: 'hint' }, 'Uses the standard 128-bit PDF password lock. Permissions are honoured by well-behaved PDF readers; the open password actually scrambles the file.')));
-        if (fmt === 'pdf' && CC.Host.kind === 'win' && (protect || E.doc.bookmarks.length)) body.appendChild(el('p', { class: 'hint warn' }, 'On Windows, protection and bookmarks are written into the flattened PDF.'));
+        if (fmt === 'pdf' && /^(win|linux)$/.test(CC.Host.kind) && (protect || E.doc.bookmarks.length)) body.appendChild(el('p', { class: 'hint warn' }, CC.Host.kind === 'win' ? 'On Windows, protection and bookmarks are written into the flattened PDF.' : 'On Linux, protection and bookmarks are written into the flattened PDF.'));
       }
       if (fmt === 'vdoc') body.appendChild(CC.VDoc.options(vopt));
       if (fmt === 'video') body.appendChild(el('p', { class: 'hint' }, 'Plays the show by itself in real time and records it with sound: every effect, transition and video clip. Slides that move "on click" wait their own time (Slides panel → After).'));

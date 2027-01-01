@@ -311,7 +311,7 @@
     const book = X.book, sh = X.sh, size = PAPER[o.paper] || PAPER.letter, w = o.land ? size[1] : size[0], hh = o.land ? size[0] : size[1], margin = (EDGE[o.edge] || EDGE.narrow)[0];
     const b = X.bounded(X.box());
     let html = IO.printHTML(book, o.what === 'all' ? book.sheets : [sh], { w, h: hh, margin, fit: o.fit, repeat: o.repeat, grid: o.grid, head: o.head, title: book.name, trueWidth: CC.Host.kind === 'mac', box: o.what === 'selection' ? { r1: b.r1, c1: b.c1, r2: b.r2, c2: b.c2 } : null });
-    if (o.numbers && CC.Host.kind !== 'mac') html = html.replace('</style>', '@page{@bottom-center{content:counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#666}}</style>');
+    if (o.numbers && !CC.Host.stamps) html = html.replace('</style>', '@page{@bottom-center{content:counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#666}}</style>');
     return { html, w, h: hh, margin };
   };
   D.print = async () => {

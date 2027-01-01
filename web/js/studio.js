@@ -299,7 +299,7 @@ CC.Studio = (() => {
       if (!b64) throw new Error('none');
       const im = await loadImg('data:image/png;base64,' + b64);
       selFrom((g) => g.drawImage(im, 0, 0, D.w, D.h), 'new', 'Select subject');
-    } catch (e) { CC.toast('No clear subject found. On Windows this tool is not there yet.', 5000); }
+    } catch (e) { CC.toast(CC.Host.kind === 'linux' ? 'No clear subject found. On Linux this tool is not there yet.' : 'No clear subject found. On Windows this tool is not there yet.', 5000); }
     CC.UI.busy('');
   };
   // EPIC's own finders (studiofx.js) look at a small copy of the picture; the answer is drawn back up to full size.

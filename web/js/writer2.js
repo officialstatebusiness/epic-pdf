@@ -57,9 +57,9 @@
       if (d.watermark) box.appendChild(el('div', { class: 'w-water', style: { top: top + 'px', height: h + 'px' } }, el('span', { style: { fontSize: Math.max(28, Math.min(150, 1100 / Math.max(4, d.watermark.length))) + 'px' } }, d.watermark)));
     });
   };
-  // the Mac app draws both onto the finished PDF pages itself; other engines repeat a fixed box on every printed page
+  // the Mac and Linux apps draw both onto the finished PDF pages itself; other engines repeat a fixed box on every printed page
   W.printHooks.push((html, doc) => {
-    if (CC.Host.kind === 'mac' || (!doc.page.watermark && !doc.page.border)) return html;
+    if (CC.Host.stamps || (!doc.page.watermark && !doc.page.border)) return html;
     const { m, l, r } = x().sides(), gap = Math.max(18, m * 0.45), inset = gap - m;   // the frame keeps its place on the paper
     const add = (doc.page.watermark ? `<div style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:-1"><span style="transform:rotate(-35deg);font:700 ${Math.max(28, Math.min(150, 1100 / Math.max(4, doc.page.watermark.length)))}px Arial,sans-serif;color:rgba(0,0,0,.09);white-space:nowrap">${CC.esc(doc.page.watermark)}</span></div>` : '')
       + (doc.page.border ? `<div style="position:fixed;left:${gap - l}px;top:${inset}px;right:${gap - r}px;bottom:${inset}px;border:1px solid #333;pointer-events:none"></div>` : '');
