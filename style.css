@@ -50,6 +50,7 @@ a{color:var(--link)}
 .get{padding:clamp(64px,8vw,110px) clamp(20px,6vw,96px)}
 .get>p{max-width:42em}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,96px);max-width:1000px;margin-top:36px}
+.two.three{grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,56px);max-width:1120px}
 .two p{margin:.6em 0 1em}
 summary{cursor:pointer;color:var(--link);font-weight:600}
 footer{padding:26px clamp(20px,6vw,96px) 40px;border-top:1px solid var(--line);font-size:1rem}
@@ -59,7 +60,7 @@ footer p{margin:0}
   .top nav a:not(.gel){display:none}
   .together{grid-template-columns:1fr;padding-right:20px}
   .together>img{border-radius:14px;border-right:1px solid var(--line)}
-  .files dl div,.two{grid-template-columns:1fr}
+  .files dl div,.two,.two.three{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .shelf{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
