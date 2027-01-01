@@ -368,7 +368,7 @@ sealed class MainForm : Form
     }
 
     // Files the person chose (Save and Open dialogs, opening a file with EPIC PDF), kept between runs so a design
-    // opened last week can still be saved back to its own file. Only these, and EPIC PDF's own folders, are written
+    // opened last week can still be saved back to its own file. Only these, and EPIC PDF's own folder for designs, are written
     // to when the page asks (WriteGate.cs).
     static readonly string AppFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EPIC PDF");
     static readonly string ChosenList = Path.Combine(AppFolder, "chosen-files.txt");
@@ -387,7 +387,7 @@ sealed class MainForm : Form
         if (scriptRun) return;
         try { Directory.CreateDirectory(AppFolder); File.WriteAllLines(ChosenList, chosen); } catch { }
     }
-    static string[] OwnFolders => new[] { EpicFolder, AppFolder };
+    static string[] OwnFolders => new[] { EpicFolder };   // not AppFolder: the list of chosen files is in there
     /// A file that may be renamed or put in the Recycle Bin: an ordinary file (no folder, no link) that the person
     /// chose or that is in the designs folder.
     static string LooseFile(string? path)
