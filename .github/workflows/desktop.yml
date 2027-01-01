@@ -103,11 +103,12 @@ jobs:
           New-Item -ItemType Directory -Force proof, "$env:RUNNER_TEMP\app" | Out-Null
           Expand-Archive build\EpicPDF-Windows.zip "$env:RUNNER_TEMP\app"
           $other = "$env:RUNNER_TEMP\Other.epic"
-          Set-Content -NoNewline $other 'mine'
+          [IO.File]::WriteAllText($other, 'mine')
           # a second file the app is never told about: if only the first one goes, the app did it
           $control = "$env:RUNNER_TEMP\Control.epic"
-          Set-Content -NoNewline $control 'mine'
+          [IO.File]::WriteAllText($control, 'mine')
           "before the app: other $(Test-Path $other), control $(Test-Path $control)"
+          if (-not (Test-Path $other) -or -not (Test-Path $control)) { throw 'the test files were not made, so this check would prove nothing' }
           $p = Start-Process "$env:RUNNER_TEMP\app\EpicPDF.exe" -PassThru -RedirectStandardOutput proof\checks.txt -ArgumentList `
             '--script', 'tests\shell\ci.js', '--out', 'proof\files', 'host=win', "`"bystander=$other`""
           $null = $p.Handle
