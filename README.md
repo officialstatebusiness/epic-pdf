@@ -8,7 +8,7 @@
 **One free desktop app for documents, spreadsheets, slides, designs, PDFs, photos and video.** Your work stays on your
 computer unless you choose to share it. There's no account to make.
 
-**[Download for Mac](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF.dmg)** or [see it on the website](https://officialstatebusiness.github.io/epic-pdf/)
+**[Download for Mac](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF.dmg)**, **[Windows](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF-Setup.exe)** or **[Linux](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EpicPDF-Linux.tar.gz)**, or [see it on the website](https://officialstatebusiness.github.io/epic-pdf/)
 
 ![A garden plan being written in EPIC PDF](docs/write.jpg)
 
@@ -45,11 +45,12 @@ if they can edit, comment or only look.
 Applications. The app isn't registered with Apple, so your Mac will stop it the first time. If you trust it, open System
 Settings, choose Privacy & Security, then Open Anyway.
 
-**Windows:** Windows 10 or 11, 64-bit. The download is coming soon. The file isn't signed, so Windows may warn you: choose
-More info, then Run anyway. The app shows its pages with the WebView2 part of Windows, which Windows 11 and up-to-date
+**Windows:** Windows 10 or 11, 64-bit. [Download the installer](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EPIC-PDF-Setup.exe) and open it, or get the
+[ZIP](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EpicPDF-Windows.zip) to run it without installing. The file isn't signed, so Windows may warn you: if you
+trust it, choose More info, then Run anyway. The app shows its pages with the WebView2 part of Windows, which Windows 11 and up-to-date
 Windows 10 already have.
 
-**Linux:** The download is coming soon. Unpack it and run `./install.sh`. It installs for you only, needs no administrator
+**Linux:** [Download EPIC PDF for Linux](https://github.com/officialstatebusiness/epic-pdf/releases/download/v2.12/EpicPDF-Linux.tar.gz). Unpack it and run `./install.sh`. It installs for you only, needs no administrator
 password, and tells you if something is missing. EPIC PDF needs Python 3.8 or newer, GTK 3, WebKitGTK and Poppler from your
 system:
 
@@ -67,7 +68,8 @@ Two more are optional: Tesseract reads the words in pictures and scans, and Libr
 
 ## Good to know
 
-- The Windows and Linux versions are new and haven't been tried on real Windows or Linux computers yet.
+- The Windows and Linux versions are new. They pass automatic tests on GitHub's Windows and Linux computers, but nobody
+  has used them day to day yet, so expect some rough edges.
 - Some things work only in the Mac app: starting a shared session (people can join from any computer's browser), having
   several windows, and cutting out the subject of a photo. On Windows, the pages of a PDF open as pictures, so their words
   can't be changed, and DOC, RTF and ODT files don't open. On both, a PDF with a password or bookmarks is saved with its
