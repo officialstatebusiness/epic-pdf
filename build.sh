@@ -61,9 +61,11 @@ if [ "${1:-}" = "windows" ]; then
         fi
     fi
     export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-    # app icon (.ico holding PNG pictures), from the same picture as the Mac one
-    make_iconset
-    python3 - <<'PY'
+    # app icon (.ico holding PNG pictures), from the same picture as the Mac one.
+    # Only a Mac has sips; anywhere else, use the finished windows/app.ico that is in the project.
+    if command -v sips >/dev/null; then
+        make_iconset
+        python3 - <<'PY'
 import struct
 sizes = [("build/AppIcon.iconset/icon_16x16.png", 16), ("build/AppIcon.iconset/icon_32x32.png", 32), ("build/AppIcon.iconset/icon_128x128.png", 128), ("build/AppIcon.iconset/icon_256x256.png", 256)]
 blobs = [open(p, "rb").read() for p, _ in sizes]
@@ -72,6 +74,9 @@ for (p, s), b in zip(sizes, blobs):
     out += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(b), off); off += len(b)
 open("windows/app.ico", "wb").write(out + b"".join(blobs))
 PY
+    elif [ ! -s windows/app.ico ]; then
+        echo "windows/app.ico is missing, and making it needs a Mac"; exit 1
+    fi
     # (fixed relative paths: the script has already cd'd into the project folder)
     rm -rf build/windows
     "$DOTNET" publish windows/EpicPDF.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:GenerateDocumentationFile=false \
