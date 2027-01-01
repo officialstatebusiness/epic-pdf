@@ -1,0 +1,151 @@
+# Builds the Windows and Linux apps, starts them for real, and keeps a picture of each and the finished downloads.
+name: Windows and Linux apps
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install what the app needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-poppler-0.18 \
+            tesseract-ocr fonts-noto-core fonts-noto-cjk xvfb xauth dbus-x11 imagemagick xdotool desktop-file-utils shared-mime-info
+      - name: Test the code
+        run: |
+          /usr/bin/python3 linux/tests/run.py
+          node tests/quit/run.js
+      - name: Build the download
+        run: ./build.sh linux
+      - name: Install it from the download
+        run: |
+          mkdir "$RUNNER_TEMP/get" && tar xzf build/EpicPDF-Linux.tar.gz -C "$RUNNER_TEMP/get"
+          export PATH="/usr/bin:$PATH"
+          "$RUNNER_TEMP/get/EpicPDF-Linux/install.sh"
+          desktop-file-validate ~/.local/share/applications/app.epicpdf.EpicPDF.desktop
+      - name: Save, open and make PDFs in the real app
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: 1
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          export PATH="/usr/bin:$PATH"
+          mkdir -p proof "$RUNNER_TEMP/work" && printf 'mine' > "$RUNNER_TEMP/work/Other.epic"
+          timeout 240 xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- ~/.local/bin/epic-pdf \
+            --script tests/shell/ci.js --out proof/files host=linux "bystander=$RUNNER_TEMP/work/Other.epic"
+          test "$(cat "$RUNNER_TEMP/work/Other.epic")" = mine
+      - name: Open its window
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: 1
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          export PATH="/usr/bin:$PATH"
+          cat > "$RUNNER_TEMP/window.sh" <<'SH'
+          ~/.local/bin/epic-pdf "proof/files/Round trip.epic" & app=$!
+          for i in $(seq 60); do
+            win=$(xdotool search --onlyvisible --name 'EPIC PDF' | head -1) && [ -n "$win" ] && break
+            kill -0 $app || exit 1
+            sleep 0.5
+          done
+          [ -n "$win" ] || { echo "no window appeared"; exit 1; }
+          sleep 8
+          import -window root proof/linux.png
+          echo "window: $(xdotool getwindowname "$win")"
+          kill -0 $app || { echo "the app ended by itself"; exit 1; }
+          colours=$(identify -format '%k' proof/linux.png)
+          echo "the picture has $colours colours"
+          kill $app
+          [ "$colours" -gt 200 ]
+          SH
+          timeout 120 xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash "$RUNNER_TEMP/window.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-proof
+          path: proof
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EpicPDF-Linux
+          path: build/EpicPDF-Linux.tar.gz
+          compression-level: 0
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Keep the files as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Test the code
+        working-directory: windows/tests
+        run: dotnet run
+      - name: Build the downloads
+        shell: bash
+        run: ./build.sh windows
+      - name: Save, open and make PDFs in the real app
+        timeout-minutes: 5
+        run: |
+          New-Item -ItemType Directory -Force proof, "$env:RUNNER_TEMP\app" | Out-Null
+          Expand-Archive build\EpicPDF-Windows.zip "$env:RUNNER_TEMP\app"
+          $other = "$env:RUNNER_TEMP\Other.epic"
+          Set-Content -NoNewline $other 'mine'
+          $p = Start-Process "$env:RUNNER_TEMP\app\EpicPDF.exe" -PassThru -RedirectStandardOutput proof\checks.txt -ArgumentList `
+            '--script', 'tests\shell\ci.js', '--out', 'proof\files', 'host=win', "`"bystander=$other`""
+          $null = $p.Handle
+          $ended = $p.WaitForExit(240000)
+          Get-Content proof\checks.txt
+          if (-not $ended) { $p.Kill(); throw 'still running after 4 minutes' }
+          if ($p.ExitCode -ne 0) { throw "ended with $($p.ExitCode)" }
+          if ((Get-Content -Raw $other) -ne 'mine') { throw 'a file nobody chose was written' }
+      - name: Install it and open its window
+        timeout-minutes: 5
+        run: |
+          $s = Start-Process build\EPIC-PDF-Setup.exe -ArgumentList '/quiet' -PassThru
+          $null = $s.Handle
+          if (-not $s.WaitForExit(120000)) { $s.Kill(); throw 'Setup did not finish' }
+          if ($s.ExitCode -ne 0) { throw "Setup ended with $($s.ExitCode)" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter EpicPDF.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Setup left no EpicPDF.exe' }
+          $file = (Resolve-Path 'proof\files\Round trip.epic').Path
+          $p = Start-Process $exe.FullName -ArgumentList "`"$file`"" -PassThru
+          for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited -or $p.MainWindowHandle -ne 0) { break } }
+          if ($p.HasExited) { throw 'the app ended by itself' }
+          if ($p.MainWindowHandle -eq 0) { throw 'no window appeared' }
+          Start-Sleep 10
+          $p.Refresh()
+          "window: $($p.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
+          $g = [System.Drawing.Graphics]::FromImage($b)
+          $g.CopyFromScreen($r.Location, [System.Drawing.Point]::Empty, $r.Size)
+          $b.Save("$PWD\proof\windows.png")
+          if ($p.HasExited -or $p.MainWindowTitle -notlike '*EPIC PDF*') { throw "unexpected window: $($p.MainWindowTitle)" }
+          $p.Kill()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-proof
+          path: proof
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EpicPDF-Windows
+          path: |
+            build/EpicPDF-Windows.zip
+            build/EPIC-PDF-Setup.exe
+          compression-level: 0
