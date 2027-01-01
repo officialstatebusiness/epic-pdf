@@ -432,6 +432,23 @@ class Commands(Folder):
         with self.assertRaisesRegex(core.HostError, "flattened"):
             self.call("pdfBytes", html="", userPassword="x")
 
+    def test_print_to_file(self):
+        """The print system's own name for its file printer, in the system's language; a print that cannot start says so at once."""
+        with mock.patch.object(epicpdf.locale, "dgettext", lambda domain, text: domain + "|" + text, create=True):
+            self.assertEqual(epicpdf.PrintJob.find_printer(), "gtk30|Print to File")
+        with mock.patch.object(epicpdf, "locale", types.SimpleNamespace()):
+            self.assertEqual(epicpdf.PrintJob.find_printer(), "Print to File")
+        QUEUE.clear()
+        told = []
+        job = epicpdf.PrintJob(None, "<p>", self.p("x.pdf"), 816, 1056, (0, 0, 0, 0), lambda: told.append("ok"), told.append)
+        with mock.patch.object(epicpdf.PrintJob, "find_printer", side_effect=AttributeError("no such thing")):
+            job.print_now()
+            job.print_now()
+        while QUEUE:
+            f, more = QUEUE.pop(0)
+            f(*more)
+        self.assertEqual([str(e) for e in told], ["The PDF could not be made: no such thing"])
+
     def test_javascript_reads(self):
         """What the app sends to the page is real JavaScript."""
         node = shutil.which("node")

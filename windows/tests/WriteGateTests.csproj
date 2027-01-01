@@ -11,5 +11,6 @@
     <Compile Include="../WriteGate.cs" Link="WriteGate.cs" />
     <Compile Include="../SafeFile.cs" Link="SafeFile.cs" />
     <Compile Include="../QuitWait.cs" Link="QuitWait.cs" />
+    <Compile Include="../PdfSizes.cs" Link="PdfSizes.cs" />
   </ItemGroup>
 </Project>

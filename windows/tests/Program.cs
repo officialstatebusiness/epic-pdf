@@ -75,5 +75,34 @@ var many = WriteGate.Remember(new List<string>(), Enumerable.Range(0, 2100).Sele
 WriteGate.Remember(many, new[] { P("f500") });
 Need(many.Count == 2000 && many[^1] == WriteGate.Clean(P("f500")) && many.Count(x => x == WriteGate.Clean(P("f500"))) == 1, "remembered list: newest last, no doubles, 2000 at most");
 
+// page sizes: every page gets its own, cut from the sheet's top left, and nothing already in the file is changed
+string Pdf(params string[] objects)
+{
+    var b = new System.Text.StringBuilder("%PDF-1.4\n"); var at = new List<int>();
+    for (var i = 0; i < objects.Length; i++) { at.Add(b.Length); b.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n"); }
+    var table = b.Length;
+    b.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+    foreach (var o in at) b.Append($"{o:D10} 00000 n \n");
+    return b.Append($"trailer\n<</Size {objects.Length + 1}\n/Root 1 0 R>>\nstartxref\n{table}\n%%EOF\n").ToString();
+}
+string Sized(string pdf, params (double, double)[] sizes)
+{
+    try { return System.Text.Encoding.Latin1.GetString(PdfSizes.Set(System.Text.Encoding.Latin1.GetBytes(pdf), sizes)); }
+    catch (Exception e) { return "ERROR " + e.Message; }
+}
+const string Sheet = "/MediaBox [0 0 600 525]";
+var three = Pdf("<</Type /Catalog /Pages 2 0 R>>", "<</Type /Pages /Count 3 /Kids [3 0 R 6 0 R]>>", "<</Type /Pages /Count 2 /Kids [4 0 R 5 0 R]>>",
+    $"<</Type /Page {Sheet} /Parent 3 0 R>>", $"<</Type /Page {Sheet} /Parent 3 0 R>>", $"<</Type /Page {Sheet} /Parent 2 0 R>>");
+var cut = Sized(three, (800, 600), (400, 700), (333, 200.5));
+Need(cut.StartsWith(three), "page sizes: the printed file is kept byte for byte");
+var added = cut.StartsWith(three) ? cut[three.Length..] : "";
+Need(added.Contains("4 0 obj\n<</Type /Page /MediaBox [0 75 600 525] /Parent 3 0 R>>"), "page sizes: a wide page");
+Need(added.Contains("5 0 obj\n<</Type /Page /MediaBox [0 0 300 525] /Parent 3 0 R>>"), "page sizes: a tall page");
+Need(added.Contains("6 0 obj\n<</Type /Page /MediaBox [0 374.625 249.75 525] /Parent 2 0 R>>"), "page sizes: a page that is not whole points");
+Need(new[] { 4, 5, 6 }.All(n => added.Contains($"\n{n} 1\n{cut.LastIndexOf($"{n} 0 obj"):D10} 00000 n \n")), "page sizes: the new table points at the new pages");
+Need(cut.EndsWith($"startxref\n{cut.LastIndexOf("\nxref\n") + 1}\n%%EOF\n") && added.Contains($"/Prev {three.LastIndexOf("\nxref\n") + 1}>>"), "page sizes: the end points at the new table, and that at the old");
+Need(Sized(three, (800, 600), (400, 700)) == "ERROR The PDF came out with 3 pages instead of 2.", "page sizes: a spilled page is an error, not a wrong file");
+Need(Sized("not a PDF", (1, 1), (2, 2)).StartsWith("ERROR The PDF could not be given its page sizes"), "page sizes: a file it does not understand is an error");
+
 Console.WriteLine(failed == 0 ? $"PASS: write gate, {passed} checks" : $"FAIL: write gate, {passed} passed, {failed} failed");
 return failed == 0 ? 0 : 1;

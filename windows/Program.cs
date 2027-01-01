@@ -599,7 +599,7 @@ sealed class MainForm : Form
             {
                 var path = AskSave(Str(a, "name") ?? "Design.pdf") ?? throw new Exception("cancelled");
                 var first = a["pages"]?.AsArray().FirstOrDefault()?.AsObject() ?? new JsonObject();
-                await HtmlToPdf(Str(a, "html"), path, Num(first, "w", 816), Num(first, "h", 1056), 0, mixed: Mixed(a));
+                await HtmlToPdf(Str(a, "html"), path, Num(first, "w", 816), Num(first, "h", 1056), 0, sizes: Mixed(a));
                 return path;
             }
             case "htmlToPdf":
@@ -636,7 +636,7 @@ sealed class MainForm : Form
                 var tmp = Path.Combine(Path.GetTempPath(), "epic-" + Guid.NewGuid().ToString("N") + ".pdf");
                 try
                 {
-                    await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), 0, mixed: Mixed(a));
+                    await HtmlToPdf(Str(a, "html"), tmp, Num(first, "w", 816), Num(first, "h", 1056), 0, sizes: Mixed(a));
                     return Convert.ToBase64String(await File.ReadAllBytesAsync(tmp));
                 }
                 finally { try { File.Delete(tmp); } catch { } }
@@ -760,10 +760,10 @@ sealed class MainForm : Form
     static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
     /// Pages of different sizes in one document.
-    static bool Mixed(JsonObject a)
+    static List<(double w, double h)> Mixed(JsonObject a)
     {
-        var sizes = (a["pages"] as JsonArray)?.OfType<JsonObject>().Select(p => (Num(p, "w", 0), Num(p, "h", 0))).Distinct().Count() ?? 0;
-        return sizes > 1;
+        var sizes = (a["pages"] as JsonArray)?.OfType<JsonObject>().Select(p => (w: Num(p, "w", 0), h: Num(p, "h", 0))).ToList();
+        return sizes != null && sizes.Distinct().Count() > 1 ? sizes : null;
     }
 
     // ---- text recognition (Windows.Media.Ocr, on this PC) ----
@@ -827,8 +827,9 @@ sealed class MainForm : Form
     }
 
     // ---- HTML → PDF with a hidden WebView2 ----
-    async Task HtmlToPdf(string html, string path, double wPx, double hPx, double marginPx, double? leftPx = null, double? rightPx = null, bool mixed = false)
+    async Task HtmlToPdf(string html, string path, double wPx, double hPx, double marginPx, double? leftPx = null, double? rightPx = null, List<(double w, double h)> sizes = null)
     {
+        if (sizes != null) { wPx = sizes.Max(z => z.w); hPx = sizes.Max(z => z.h); }   // one sheet that fits them all, cut to size below
         var tmp = Path.Combine(Path.GetTempPath(), "epic-print-" + Guid.NewGuid().ToString("N") + ".html");
         await File.WriteAllTextAsync(tmp, html);
         var ctl = await env.CreateCoreWebView2ControllerAsync(Handle);
@@ -841,13 +842,6 @@ sealed class MainForm : Form
             await done.Task;
             await ctl.CoreWebView2.ExecuteScriptAsync("document.fonts.ready");
             await Task.Delay(400);
-            if (mixed)
-            {
-                // the plain call gives every page one size; this one takes each page's own (named in its print rules)
-                var got = await ctl.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.printToPDF", "{\"printBackground\":true,\"preferCSSPageSize\":true,\"marginTop\":0,\"marginBottom\":0,\"marginLeft\":0,\"marginRight\":0}");
-                await File.WriteAllBytesAsync(path, Convert.FromBase64String(JsonNode.Parse(got)?["data"]?.GetValue<string>() ?? throw new Exception("Couldn't make the PDF.")));
-                return;
-            }
             var s = env.CreatePrintSettings();
             s.PageWidth = wPx / 96.0; s.PageHeight = hPx / 96.0;
             s.MarginTop = s.MarginBottom = marginPx / 96.0;
@@ -856,6 +850,7 @@ sealed class MainForm : Form
             s.ShouldPrintHeaderAndFooter = false;
             s.ScaleFactor = 1;
             if (!await ctl.CoreWebView2.PrintToPdfAsync(path, s)) throw new Exception("Couldn't make the PDF.");
+            if (sizes != null) await File.WriteAllBytesAsync(path, PdfSizes.Set(await File.ReadAllBytesAsync(path), sizes));
         }
         finally
         {

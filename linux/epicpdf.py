@@ -11,6 +11,7 @@ may be written, and so on), pdftools.py the work with PDFs.
 import base64
 import io
 import json
+import locale
 import os
 import shutil
 import subprocess
@@ -943,8 +944,6 @@ def turn(setup, w, h):
 
 class PrintJob:
     """One document printed to a PDF file by the web engine, off the screen."""
-    printer = None
-
     def __init__(self, context, html, path, w, h, margins, ok, bad):
         self.path, self.w, self.h, self.margins, self.ok, self.bad, self.over = path, w, h, margins, ok, bad, False
         pages = WebKit2.UserContentManager()
@@ -980,26 +979,22 @@ class PrintJob:
         self.end(HostError("The PDF took too long to make."))
         return False
 
-    @classmethod
-    def find_printer(cls):
-        """The print system's own "print to a file": its name follows the system's language, so it is looked up."""
-        if cls.printer is None:
-            found = []
-
-            def look(p, *_):
-                if p.is_virtual() and p.accepts_pdf():
-                    found.append(p.get_name())
-                return False
-            try:
-                Gtk.enumerate_printers(look, None, True)
-            except TypeError:
-                Gtk.enumerate_printers(look, True)
-            cls.printer = found[0] if found else "Print to File"
-        return cls.printer
+    @staticmethod
+    def find_printer():
+        """The print system's own "print to a file". Its name follows the system's language, and Python is not given the
+        list of printers, so the name comes from where the print system takes it: GTK's own translations."""
+        look = getattr(locale, "dgettext", None)
+        return look("gtk30", "Print to File") if look else "Print to File"
 
     def print_now(self):
         if self.op or self.over:
             return
+        try:
+            self.start()
+        except Exception as e:                                      # said now, not after the long wait
+            self.end(e)
+
+    def start(self):
         k = core.PT
         setup = page_setup(self.w * k, self.h * k, [m * k for m in self.margins])
         ps = Gtk.PrintSettings()
