@@ -6,12 +6,16 @@
 #   ./build.sh install   build and copy the Mac app to ~/Applications and to the Desktop
 #   ./build.sh script f.js [--out dir] [key=value …]   build, then run a script with no window (see web/js/script.js)
 #   ./build.sh windows   Windows: portable build/EpicPDF-Windows.zip + installer build/EPIC-PDF-Setup.exe
+#   ./build.sh linux     Linux: build/EpicPDF-Linux.tar.gz (unpack it and run ./install.sh)
 #   ./build.sh release   Mac: universal app (Apple silicon + Intel), hardened-runtime signed, build/EPIC-PDF.dmg
 #                        (set SIGN_ID="Developer ID Application: …" to sign for notarization; see README.md)
 #   ./build.sh web       just serve the editor in a browser at http://localhost:8765
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
+# some Windows PCs only know it as "python"
+command -v python3 >/dev/null || python3() { python "$@"; }
+export PYTHONUTF8=1
 
 if [ "${1:-}" = "web" ]; then exec python3 -m http.server 8765 --directory web; fi
 
@@ -69,7 +73,8 @@ PY
     cp -R web build/windows/web
     cp "build/legal/EPIC PDF User Agreement.txt" "build/legal/EPIC PDF Privacy Policy.txt" build/windows/
     rm -f build/EpicPDF-Windows.zip
-    (cd build/windows && zip -qr ../EpicPDF-Windows.zip .)
+    if command -v zip >/dev/null; then (cd build/windows && zip -qr ../EpicPDF-Windows.zip .)
+    else python3 -c "import shutil; shutil.make_archive('build/EpicPDF-Windows', 'zip', 'build/windows')"; fi
     echo "Windows app: build/EpicPDF-Windows.zip (unzip on a PC and run EpicPDF.exe)"
     # the installer carries the portable app inside it
     rm -rf build/setup
@@ -79,6 +84,8 @@ PY
     echo "Windows installer: build/EPIC-PDF-Setup.exe"
     exit 0
 fi
+
+if [ "${1:-}" = "linux" ]; then python3 linux/package.py; exit 0; fi
 
 # If Xcode is installed but its license hasn't been accepted, build with the Command Line Tools.
 if ! xcodebuild -license check >/dev/null 2>&1 && [ -d /Library/Developer/CommandLineTools ]; then

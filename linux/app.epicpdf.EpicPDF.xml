@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-epic-pdf-design">
+    <comment>EPIC PDF design</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="app.epicpdf.EpicPDF"/>
+    <glob pattern="*.epic"/>
+  </mime-type>
+  <mime-type type="application/x-epic-pdf-sheet">
+    <comment>EPIC PDF spreadsheet</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="app.epicpdf.EpicPDF"/>
+    <glob pattern="*.epicsheet"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=EPIC PDF
+Comment=Documents, spreadsheets, slides, designs, PDFs, photos and video
+Exec=epic-pdf %F
+Icon=app.epicpdf.EpicPDF
+StartupWMClass=app.epicpdf.EpicPDF
+Terminal=false
+Categories=Office;Graphics;
+MimeType=application/x-epic-pdf-design;application/x-epic-pdf-sheet;application/pdf;text/csv;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;
