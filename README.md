@@ -46,11 +46,32 @@ Applications. The app isn't registered with Apple, so your Mac will stop it the 
 Settings, choose Privacy & Security, then Open Anyway.
 
 **Windows:** Windows 10 or 11, 64-bit. The download is coming soon. The file isn't signed, so Windows may warn you: choose
-More info, then Run anyway.
+More info, then Run anyway. The app shows its pages with the WebView2 part of Windows, which Windows 11 and up-to-date
+Windows 10 already have.
+
+**Linux:** The download is coming soon. Unpack it and run `./install.sh`. It installs for you only, needs no administrator
+password, and tells you if something is missing. EPIC PDF needs Python 3.8 or newer, GTK 3, WebKitGTK and Poppler from your
+system:
+
+```bash
+# Debian, Ubuntu
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-poppler-0.18
+# Fedora
+sudo dnf install python3-gobject python3-cairo gtk3 webkit2gtk4.1 poppler-glib
+# Arch
+sudo pacman -S python-gobject python-cairo gtk3 webkit2gtk-4.1 poppler-glib
+```
+
+Two more are optional: Tesseract reads the words in pictures and scans, and LibreOffice opens DOC, RTF and ODT files.
+`~/.local/lib/epic-pdf/uninstall.sh` removes the app and leaves your documents.
 
 ## Good to know
 
-- The Windows version hasn't been tried on a real Windows PC yet.
+- The Windows and Linux versions are new and haven't been tried on real Windows or Linux computers yet.
+- Some things work only in the Mac app: starting a shared session (people can join from any computer's browser), having
+  several windows, and cutting out the subject of a photo. On Windows, the pages of a PDF open as pictures, so their words
+  can't be changed, and DOC, RTF and ODT files don't open. On both, a PDF with a password or bookmarks is saved with its
+  pages as pictures.
 - Spreadsheets can't be shared for working together yet.
 - The computer that shares has to stay on with the document open.
 - The menus come in English, Spanish, French, German, Portuguese, Italian, Chinese, Japanese and Korean.
@@ -60,11 +81,15 @@ More info, then Run anyway.
 You need a Mac with Apple's command line tools.
 
 ```bash
-./build.sh
+./build.sh            # the Mac app
+./build.sh windows    # the Windows app and its installer (needs the .NET 9 SDK; also works on Windows, in Git Bash)
+./build.sh linux      # the Linux download (needs Python 3; also works on Linux)
 ```
 
 The app is saved in `build/`. `./build.sh check` also runs its self-test, and `./build.sh release` makes the download file.
-The app's pages are plain JavaScript in `web/`, the Mac part is in `mac/` and the Windows part is in `windows/`.
+The app's pages are plain JavaScript in `web/`, the Mac part is in `mac/`, the Windows part is in
+`windows/` and the Linux part is in `linux/`. On GitHub, `.github/workflows/desktop.yml` builds the Windows and Linux apps,
+starts them and tries them out.
 
 ## License and questions
 
