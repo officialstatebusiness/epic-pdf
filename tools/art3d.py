@@ -2,6 +2,7 @@
 #   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/art3d.py -- web/img [bg] [icons] [small]
 # bg    → sky-day.jpg, sky-dusk.jpg (the backdrop: glossy hills, light ribbons, bubbles)
 # icons → ico-doc.png … ico-open.png (the eight tool pictures on Home)
+# app   → ../../mac/AppIcon.png, the app's own icon (build.sh makes the Mac and Windows sizes from it)
 # small → a quick low-size draft of the above
 import bpy, math, random, sys, os
 from mathutils import Vector
@@ -342,6 +343,76 @@ def i_open():
     box(0.05, 0.02, 0.12, 2.0, 0.1, 1.45, white(), 0.04, rot=(0, 0.09, 0))
     o = prism([(-1.38, -1.05), (1.18, -1.05), (1.38, 0.38), (-1.18, 0.38)], -0.28, 0.24, front, 0.1)
 
+# ---------- the app's own icon: the glossy page with the E, on a piece of the sky ----------
+def i_app():
+    sheet_of_paper(mat('b', 'e8362c'), mat('f', 'ffc2b8'))
+    w = white()
+    box(-0.43, -0.22, -0.22, 0.32, 0.18, 1.6, w, 0.1)                          # the spine of the E
+    for z, wid in ((0.45, 0.98), (-0.22, 0.76), (-0.89, 1.1)):                # its three arms
+        box(-0.59 + wid / 2, -0.221, z, wid, 0.181, 0.27, w, 0.1)
+
+def app_icon():
+    """mac/AppIcon.png, 1024 px on the Mac icon grid: sky, two hills, bubbles, and the 3D page over them"""
+    import numpy as np
+    N = 1024
+    tmp = os.path.join(bpy.app.tempdir, 'page.png')
+    s = reset(N, N, 24 if SMALL else 128, True)
+    world_gradient(s, [(0.0, '8fb8d8'), (0.5, 'dff0fb'), (1.0, 'ffffff')], 0.75)
+    camera((3.6, -12, 4.2), (0, 0, 0), ortho=4.35)
+    sun(math.radians(40), math.radians(-35), 2.4, angle=0.5)
+    area((-4, -5, 3), 160, 3); area((4, 1, 4), 120, 2, 'bfefff')
+    i_app()
+    s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'
+    s.render.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(tmp)
+    page = np.array(img.pixels[:], dtype=np.float32).reshape(N, N, 4)[::-1]      # top row first
+
+    y, x = np.mgrid[0:N, 0:N].astype(np.float32) + 0.5
+    rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)
+    cover = lambda d: np.clip(0.5 - d, 0, 1)                                    # smooth edge from a distance
+    def grad(v, stops):
+        return np.stack([np.interp(v, [p for p, _ in stops], [rgb(c)[k] for _, c in stops]) for k in range(3)], -1).astype(np.float32)
+    def paint(base, col, a): return base + (col - base) * a[..., None]
+    def tile(inset, r):
+        qx = np.abs(x - 512) - (412 - inset - r); qy = np.abs(y - 512) - (412 - inset - r)
+        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+    sky = grad((y - 100) / 824, [(0, '1273d4'), (0.4, '55c2f4'), (0.72, 'bfefff'), (1, 'eafcff')])
+    def hill(base, cx, cy, rx, ry, cols):
+        d = (np.hypot((x - cx) / rx, (y - cy) / ry) - 1) * ry
+        depth = np.clip((y - (cy - ry)) / 260, 0, 1)
+        return paint(base, grad(depth, [(0, cols[0]), (0.35, cols[1]), (1, cols[2])]), cover(d))
+    sky = hill(sky, 770, 1090, 520, 360, ('e4ffc8', '45c65a', '0f8a55'))
+    sky = hill(sky, 230, 1110, 560, 330, ('f4ffc0', '7fd023', '2f8f14'))
+    def bubble2d(base, cx, cy, r):
+        d = np.hypot(x - cx, y - cy); inside = cover(d - r)
+        base = paint(base, rgb('e8fbff'), inside * (0.12 + 0.8 * np.clip(d / r, 0, 1) ** 6))
+        u = ((x - (cx - r * 0.36)) * 0.77 - (y - (cy - r * 0.42)) * 0.64) / (r * 0.27)
+        v = ((x - (cx - r * 0.36)) * 0.64 + (y - (cy - r * 0.42)) * 0.77) / (r * 0.15)
+        base = paint(base, rgb('ffffff'), cover((np.hypot(u, v) - 1) * r * 0.15))
+        return paint(base, rgb('ffffff'), cover(np.hypot(x - cx - r * 0.42, y - cy - r * 0.46) - r * 0.07))
+    sky = bubble2d(sky, 226, 300, 78); sky = bubble2d(sky, 804, 636, 54); sky = bubble2d(sky, 206, 432, 27)
+    # the split highlight of a gel button across the top, and a bright rim
+    gel = cover((np.hypot((x - 512) / 640, (y - 10) / 400) - 1) * 400) * cover(tile(16, 172))
+    sky = paint(sky, rgb('ffffff'), gel * np.interp((y - 116) / 300, [0, 1], [0.5, 0.06]).astype(np.float32))
+    sky = paint(sky, rgb('ffffff'), cover(tile(0, 186)) * (1 - cover(tile(7, 180))) * 0.65)
+    # a soft shadow under the page, then the page
+    sh = np.exp(-(((x - 520) / 240) ** 4 + ((y - 842) / 34) ** 2))
+    sky = paint(sky, rgb('0a4a2a'), sh * 0.34)
+    sky = paint(sky, page[..., :3], page[..., 3])
+
+    mask = cover(tile(0, 186))
+    # a faint drop shadow outside the tile, as other Mac icons have
+    qx = np.abs(x - 512) - 226; qy = np.abs(y - 524) - 226
+    drop = np.clip(1 - (np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) - 186) / 26, 0, 1) ** 2 * 0.26
+    a = mask + drop * (1 - mask)
+    out = np.dstack([sky * (mask / np.maximum(a, 1e-6))[..., None], a]).astype(np.float32)
+    res = bpy.data.images.new('icon', N, N, alpha=True)
+    res.pixels = out[::-1].ravel()
+    res.filepath_raw = os.path.abspath(os.path.join(OUT, '..', '..', 'mac', 'AppIcon.png')); res.file_format = 'PNG'; res.save()
+
+if 'app' in WHAT:
+    app_icon()
 if 'bg' in WHAT:
     backdrop(False); backdrop(True)
 if 'icons' in WHAT:

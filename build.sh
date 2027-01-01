@@ -40,6 +40,15 @@ open("build/legal/agreement.txt", "w", encoding="utf-8").write(agreement + "\n" 
 open("build/legal/version.txt", "w").write(version)
 PY
 
+# The app icon's sizes, from the one 1024 px picture (drawn by tools/art3d.py, "app"). Mac and Windows both use them.
+make_iconset() {
+    rm -rf build/AppIcon.iconset; mkdir -p build/AppIcon.iconset
+    for n in 16 32 128 256 512; do
+        sips -z $n $n mac/AppIcon.png --out "build/AppIcon.iconset/icon_${n}x${n}.png" >/dev/null
+        sips -z $((n * 2)) $((n * 2)) mac/AppIcon.png --out "build/AppIcon.iconset/icon_${n}x${n}@2x.png" >/dev/null
+    done
+}
+
 if [ "${1:-}" = "windows" ]; then
     DOTNET="${DOTNET:-$(command -v dotnet || true)}"
     if [ -z "$DOTNET" ]; then
@@ -52,9 +61,9 @@ if [ "${1:-}" = "windows" ]; then
         fi
     fi
     export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-    # app icon (.ico holding PNG pictures), made from the Mac icon drawing
-    if [ -f build/AppIcon.iconset/icon_256x256.png ]; then
-        python3 - <<'PY'
+    # app icon (.ico holding PNG pictures), from the same picture as the Mac one
+    make_iconset
+    python3 - <<'PY'
 import struct
 sizes = [("build/AppIcon.iconset/icon_16x16.png", 16), ("build/AppIcon.iconset/icon_32x32.png", 32), ("build/AppIcon.iconset/icon_128x128.png", 128), ("build/AppIcon.iconset/icon_256x256.png", 256)]
 blobs = [open(p, "rb").read() for p, _ in sizes]
@@ -63,7 +72,6 @@ for (p, s), b in zip(sizes, blobs):
     out += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(b), off); off += len(b)
 open("windows/app.ico", "wb").write(out + b"".join(blobs))
 PY
-    fi
     # (fixed relative paths: the script has already cd'd into the project folder)
     rm -rf build/windows
     "$DOTNET" publish windows/EpicPDF.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:GenerateDocumentationFile=false \
@@ -107,8 +115,7 @@ cp "$BIN" "$APP/Contents/MacOS/EpicPDF"
 # take out the builder's own folder names (debug notes), so no user name travels with the app
 strip -S -x "$APP/Contents/MacOS/EpicPDF" 2>/dev/null
 cp -R web "$APP/Contents/Resources/web"
-rm -rf build/AppIcon.iconset
-"$BIN" --make-icon build/AppIcon.iconset
+make_iconset
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 
 doc_type() { # name, role, rank, UTIs...

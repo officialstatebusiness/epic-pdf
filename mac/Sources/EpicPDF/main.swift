@@ -2601,77 +2601,6 @@ func inlineClasses(_ html: String, css: String) -> String {
 
 // MARK: - Command-line helpers (used by build.sh)
 
-func makeIcon(into dir: URL) {
-    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    for (size, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {
-        let px = size * scale
-        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
-                                   isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-        let s = CGFloat(px) / 1024, big = px >= 96, tiny = px <= 32, least = px <= 16
-        let P = { (x: CGFloat, y: CGFloat) in NSPoint(x: x * s, y: (1024 - y) * s) }
-        let rgb = { (r: CGFloat, g: CGFloat, b: CGFloat) in NSColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1) }
-        let gold = rgb(240, 196, 96), goldDeep = rgb(201, 146, 52), cream = rgb(250, 243, 226)
-        // EPIC PDF mark (2.6): a red lacquer tile in a gold frame with key-fret corners, a cream page with a folded
-        // corner, and on the page a red seal that carries the "E" made of bars. Drawn here; no characters, no fonts.
-        let tile = NSBezierPath(roundedRect: NSRect(x: 100 * s, y: 100 * s, width: 824 * s, height: 824 * s), xRadius: 190 * s, yRadius: 190 * s)
-        NSGradient(colors: [rgb(118, 10, 24), rgb(176, 18, 38), rgb(214, 36, 52)], atLocations: [0, 0.6, 1], colorSpace: .deviceRGB)!.draw(in: tile, angle: 90)
-        // a soft sheen across the top, like light on lacquer
-        NSGraphicsContext.saveGraphicsState(); tile.addClip()
-        NSGradient(colors: [NSColor(white: 1, alpha: 0.16), NSColor(white: 1, alpha: 0)])!.draw(in: NSRect(x: 100 * s, y: 600 * s, width: 824 * s, height: 324 * s), angle: 90 + 180)
-        NSGraphicsContext.restoreGraphicsState()
-        // gold frame: a strong line, and at large sizes a thin second line inside it
-        let f1 = NSBezierPath(roundedRect: NSRect(x: 140 * s, y: 140 * s, width: 744 * s, height: 744 * s), xRadius: 154 * s, yRadius: 154 * s)
-        f1.lineWidth = max(1, (tiny ? 22 : 14) * s); gold.setStroke(); if !least { f1.stroke() }
-        if big {
-            let f2 = NSBezierPath(roundedRect: NSRect(x: 166 * s, y: 166 * s, width: 692 * s, height: 692 * s), xRadius: 130 * s, yRadius: 130 * s)
-            f2.lineWidth = 5 * s; goldDeep.setStroke(); f2.stroke()
-            // key-fret hooks in the four corners (the same hook the app's panels use), turned to face each corner
-            for (cx, cy, fx, fy) in [(198.0, 198.0, 1.0, 1.0), (826.0, 198.0, -1.0, 1.0), (198.0, 826.0, 1.0, -1.0), (826.0, 826.0, -1.0, -1.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
-                let u: CGFloat = 3.7
-                let Q = { (x: CGFloat, y: CGFloat) in P(cx + fx * (x - 1.5) * u, cy + fy * (y - 1.5) * u) }
-                let h = NSBezierPath()
-                h.move(to: Q(1.5, 22)); h.line(to: Q(1.5, 1.5)); h.line(to: Q(22, 1.5))
-                h.move(to: Q(7, 17)); h.line(to: Q(7, 7)); h.line(to: Q(17, 7))
-                h.move(to: Q(12.5, 12.5)); h.line(to: Q(12.5, 12.5))
-                h.lineWidth = 10 * s; h.lineCapStyle = .square; h.lineJoinStyle = .miter; gold.setStroke(); h.stroke()
-            }
-        }
-        // the page, with a soft shadow under it; at the smallest size the page and seal are drawn larger so they still read
-        NSGraphicsContext.saveGraphicsState()
-        if least { let z = NSAffineTransform(); z.translateX(by: 512 * s, yBy: 512 * s); z.scale(by: 1.22); z.translateX(by: -512 * s, yBy: -512 * s); z.concat() }
-        let page = NSBezierPath()
-        page.move(to: P(292, 236)); page.line(to: P(638, 236)); page.line(to: P(732, 330)); page.line(to: P(732, 792)); page.line(to: P(292, 792)); page.close()
-        NSGraphicsContext.saveGraphicsState()
-        let sh = NSShadow(); sh.shadowColor = NSColor(red: 0.2, green: 0, blue: 0.03, alpha: 0.55); sh.shadowBlurRadius = 30 * s; sh.shadowOffset = NSSize(width: 0, height: -12 * s); sh.set()
-        cream.setFill(); page.fill()
-        NSGraphicsContext.restoreGraphicsState()
-        NSGradient(colors: [rgb(255, 251, 240), cream])!.draw(in: page, angle: -90)
-        let fold = NSBezierPath()
-        fold.move(to: P(638, 236)); fold.line(to: P(638, 330)); fold.line(to: P(732, 330)); fold.close()
-        rgb(224, 204, 160).setFill(); fold.fill()
-        // the seal: a red square stamped a little crooked, with the cream "E" inside
-        NSGraphicsContext.saveGraphicsState()
-        let t = NSAffineTransform(); t.translateX(by: 512 * s, yBy: (1024 - 548) * s); t.rotate(byDegrees: 4); t.translateX(by: -512 * s, yBy: -(1024 - 548) * s); t.concat()
-        let seal = NSBezierPath(roundedRect: NSRect(x: 352 * s, y: (1024 - 708) * s, width: 320 * s, height: 320 * s), xRadius: 26 * s, yRadius: 26 * s)
-        NSGradient(colors: [rgb(226, 46, 52), rgb(184, 20, 36)])!.draw(in: seal, angle: -60)
-        if !tiny {
-            let inner = NSBezierPath(roundedRect: NSRect(x: 376 * s, y: (1024 - 684) * s, width: 272 * s, height: 272 * s), xRadius: 12 * s, yRadius: 12 * s)
-            inner.lineWidth = 7 * s; cream.withAlphaComponent(0.85).setStroke(); inner.stroke()
-        }
-        for (x0, y0, x1, y1) in [(430.0, 430.0, 486.0, 666.0), (430.0, 430.0, 604.0, 480.0), (430.0, 524.0, 576.0, 572.0), (430.0, 616.0, 612.0, 666.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
-            let r = NSBezierPath(roundedRect: NSRect(x: x0 * s, y: (1024 - y1) * s, width: (x1 - x0) * s, height: (y1 - y0) * s), xRadius: 8 * s, yRadius: 8 * s)
-            cream.setFill(); r.fill()
-        }
-        NSGraphicsContext.restoreGraphicsState()
-        NSGraphicsContext.restoreGraphicsState()
-        NSGraphicsContext.restoreGraphicsState()
-        let name = scale == 1 ? "icon_\(size)x\(size).png" : "icon_\(size)x\(size)@2x.png"
-        try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent(name))
-    }
-}
-
 func selfTest() {
     // 1. make a small PDF with real text and read it back
     let data = NSMutableData()
@@ -2794,10 +2723,6 @@ if args.count > 4, args[1] == "--pdfread" {
         try? e.localizedDescription.write(to: URL(fileURLWithPath: args[2]).deletingLastPathComponent().appendingPathComponent("why"), atomically: true, encoding: .utf8)
         exit(3)
     } catch { exit(1) }
-}
-if args.count > 2, args[1] == "--make-icon" {
-    makeIcon(into: URL(fileURLWithPath: args[2]))
-    exit(0)
 }
 if args.count > 3, args[1] == "--host" {
     // Test hook: run one desktop command on a file and print the JSON the editor would receive.

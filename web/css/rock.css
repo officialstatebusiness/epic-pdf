@@ -104,7 +104,7 @@
 /* marquee */
 :root.rock #top{background:repeating-linear-gradient(135deg,rgba(255,255,255,.028) 0 2px,transparent 2px 9px),linear-gradient(180deg,#1a0d16,#0f0a11);
   border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--red),var(--gold) 30%,var(--neon) 62%,var(--cyan)) 1;gap:7px;padding:0 12px}
-:root.rock #top .brand svg{display:none}
+:root.rock #top .brand :is(svg,.mark){display:none}
 :root.rock #top .brand{gap:9px;margin-right:10px}
 :root.rock #top .brand .word{font:italic 900 21px/1 var(--poster);letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--red),0 0 14px rgba(255,60,172,.55);transform:skewX(-6deg)}
 :root.rock #top .brand .word b{color:var(--gold);margin-left:5px;font-weight:900}
